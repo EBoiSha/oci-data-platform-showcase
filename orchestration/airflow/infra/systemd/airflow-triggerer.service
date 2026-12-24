@@ -1,0 +1,16 @@
+[Unit]
+Description=Airflow triggerer
+After=network.target postgresql.service
+Wants=postgresql.service
+
+[Service]
+EnvironmentFile=/etc/sysconfig/airflow
+User=airflow
+Group=airflow
+Type=simple
+ExecStart=/bin/bash -c 'source /opt/airflow/.venv/bin/activate && airflow triggerer'
+Restart=always
+RestartSec=5s
+
+[Install]
+WantedBy=multi-user.target

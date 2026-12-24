@@ -1,0 +1,24 @@
+# Copied to profiles.yml by infra/setup_dbt_vm.sh. Holds no secrets: every value
+# comes from /opt/dbt/.env, which /opt/dbt/bin/dbt-run sources before each run.
+# DBT_TARGET picks the output: sit (default) or prd. The on-run-start check
+# edp_assert_target stops any run whose session is not on that target's database,
+# user and schema (var edp_targets in vars.yml).
+dbt_edp:
+  target: "{{ env_var('DBT_TARGET', 'sit') }}"
+  outputs:
+    sit:
+      type: oracle
+      user: "{{ env_var('DBT_ORACLE_USER') }}"
+      pass: "{{ env_var('DBT_ORACLE_PASSWORD') }}"
+      database: "{{ env_var('DBT_ORACLE_DATABASE') }}"
+      tns_name: "{{ env_var('DBT_ORACLE_TNS_NAME') }}"
+      schema: "{{ env_var('DBT_ORACLE_SCHEMA') }}"
+      threads: 4
+    prd:
+      type: oracle
+      user: "{{ env_var('DBT_ORACLE_USER') }}"
+      pass: "{{ env_var('DBT_ORACLE_PASSWORD') }}"
+      database: "{{ env_var('DBT_ORACLE_DATABASE') }}"
+      tns_name: "{{ env_var('DBT_ORACLE_TNS_NAME') }}"
+      schema: "{{ env_var('DBT_ORACLE_SCHEMA') }}"
+      threads: 4

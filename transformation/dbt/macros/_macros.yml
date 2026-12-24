@@ -1,0 +1,11 @@
+version: 2
+
+macros:
+  - name: edp_assert_target
+    description: >
+      on-run-start check. Stops the run unless the target is listed in var edp_targets and the
+      profile and the live session match it: database name, session user and current schema.
+      Renders no SQL when the checks pass.
+
+  - name: generate_schema_name
+    description: Pins every relation to the target schema (DBT_EDP); custom schemas would need separate Oracle users.

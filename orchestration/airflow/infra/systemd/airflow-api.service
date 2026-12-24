@@ -1,0 +1,16 @@
+[Unit]
+Description=Airflow api-server
+After=network.target postgresql.service
+Wants=postgresql.service
+
+[Service]
+EnvironmentFile=/etc/sysconfig/airflow
+User=airflow
+Group=airflow
+Type=simple
+ExecStart=/bin/bash -c 'source /opt/airflow/.venv/bin/activate && airflow api-server --proxy-headers'
+Restart=always
+RestartSec=5s
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,9 @@
+selectors:
+  # One selector per project tag. The production repository has one per BASE domain and business project;
+  # this excerpt keeps the example mart.
+  - name: request_workflow
+    description: Request Workflow report and its intermediate models.
+    definition:
+      method: tag
+      value: project_request_workflow
+      parents: true

@@ -1,0 +1,4 @@
+# Extra packages the PROD DAGs import inside tasks; installed by: setup_prod_vm.sh pylibs (with the Airflow constraints).
+# oci: direct Data Flow launch of the project DAGs (launch = "dataflow"). 2.188.0 is the newest release whose
+# requirements fit the Airflow 3.3.2 constraints (2.189+ need urllib3 >= 2.8, PyJWT >= 2.15.1; 2.191+ certifi >= 2026.10.19).
+oci==2.188.0

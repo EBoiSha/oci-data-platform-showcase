@@ -1,0 +1,52 @@
+# dbt output
+target/
+dbt_packages/
+logs/
+*.log
+.user.yml
+# dbt docs generate --static output and VM result bundles (collect_results.sh)
+/index.html
+static_index.html
+dbt_results_*
+*.tgz
+*.tar
+*.tar.gz
+
+# Ignore new files under docs; existing tracked files remain tracked.
+/docs/
+
+# Local config and secrets: excluded by pattern, wherever they sit
+profiles.yml
+profiles.yml.bak-*
+.env
+*.env
+wallet/
+Wallet*.zip
+*.zip
+*.key
+*.pub
+id_rsa*
+id_ed25519*
+*.pem
+*.ppk
+*.p12
+*.sso
+*.jks
+cwallet*
+ewallet*
+oci_keys*
+.oci/
+
+# Python
+.venv/
+__pycache__/
+
+# Keep new Markdown files local except README.md.
+*.md
+!README.md
+
+# Local notes, not part of the project
+infra/iam_request.txt
+
+# Temporary local tooling
+/.tmp/

@@ -1,0 +1,56 @@
+version: 2
+
+sources:
+  - name: req_wf_base_common
+    description: "Request Workflow inputs in BASE_COMMON (CORE), loaded by the EDP DWH scripts. Models read them through macro rw_base (rows with IS_DELETED Y left out), except the ledger table."
+    schema: BASE_COMMON
+    tables:
+      - name: base_request_offer
+        description: "CORE.REQUEST_OFFER. MERGE key BRANCH_CODE, CATEGORY_CODE, SOURCE_CODE, REQUEST_NO keeps old versions when those change; CORE PK is REQUEST_NO, CATEGORY_GROUP."
+        tags: [project_request_workflow]
+      - name: base_offer
+        description: "CORE.OFFER. Unique BRANCH_CODE, OFFER_NUMBER."
+        tags: [project_request_workflow]
+      - name: base_offer_financials
+        description: "CORE.OFFER amounts, GROSS_AMOUNT = total amount. One row per OFFER_ID (resynced to the current BASE_OFFER ids)."
+        tags: [project_request_workflow]
+      - name: base_contract_det
+        description: "CORE.CONTRACT. Unique CONTRACT_NUMBER."
+        tags: [project_request_workflow]
+      - name: base_client_det
+        description: "CORE.CLIENT. Unique CUSTOMER_ID."
+        tags: [project_request_workflow]
+      - name: base_source
+        description: "CORE.SOURCE."
+        tags: [project_request_workflow]
+      - name: base_request_status_log
+        description: "CORE.REQUEST_STATUS_LOG. CORE has no key: a full nightly extract and a snapshot sync on EDP_ROW_HASH + EDP_DUP_SEQ keep BASE equal to CORE."
+        tags: [project_request_workflow]
+      - name: base_rev_wf_users
+        description: "CORE.REV_WF_USERS. CORE has no key: a full nightly extract and a snapshot sync on EDP_ROW_HASH + EDP_DUP_SEQ keep BASE equal to CORE."
+        tags: [project_request_workflow]
+      - name: base_user_info
+        description: "CORE.APP_USER. CORE PK USER_KEY."
+        tags: [project_request_workflow]
+      - name: base_rev_reject_reason
+        description: "CORE.REV_REJECT_REASON. Key REJECT_ID, CATEGORY_GROUP."
+        tags: [project_request_workflow]
+      - name: base_request_contract
+        description: "CORE.REQUEST_CONTRACT."
+        tags: [project_request_workflow]
+      - name: base_supplier
+        description: "CORE.SUPPLIER."
+        tags: [project_request_workflow]
+      - name: base_ledger_trans_det
+        description: "CORE.LEDGER_TRX. Index on CONTRACT_NUMBER, TRANSACTION_NUMBER."
+        tags: [project_request_workflow]
+      - name: base_category_group
+        tags: [project_request_workflow]
+      - name: base_category
+        tags: [project_request_workflow]
+      - name: base_client_region_det
+        description: "CORE.REGION."
+        tags: [project_request_workflow]
+      - name: base_sales_channel
+        description: "CORE.CHANNEL."
+        tags: [project_request_workflow]

@@ -1,0 +1,208 @@
+{# BatchRunner tab: static documentation of batch-runner runner/src/batch_runner.py (no data, no DB read).
+   Source text: batch-runner docs/batchrunner_overview.md (Mermaid). Diagrams here are drawn as inline HTML/SVG because
+   the page's CSP allows no external script. Sequence SVGs were generated once from the same steps. #}
+{% macro bar() %}<div class="ar"><svg viewBox="0 0 26 14" aria-hidden="true"><path d="M1 7h20M15 2l6 5-6 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></div>{% endmacro %}
+<section class="tab" id="batchrunner">
+<h2>BatchRunner <small>repository batch-runner · runner/src/batch_runner.py · v0.3.3</small></h2>
+<div class="info">The batch runner runs the <b>unchanged PROD ingestion jobs</b> (IngestionJob 1.0.0, 2.0.0, 2.0.1, 2.1.0 and
+ IngestionJobPostProcess 1.0.0, embedded verbatim and sha256-checked) for a whole group of tables inside <b>one OCI Data Flow
+ application</b>, on framework edpspark-framework-1.1. It also re-makes RAW slices that a night never wrote (delta succeeded,
+ postprocess failed, mostly Spark 3.5.0 "Authorized committer" aborts). Full text with Mermaid diagrams:
+ <b>batch-runner/docs/batchrunner_overview.md</b>.</div>
+
+<h3>Architecture <small>who starts a run → Data Flow → where it reads and writes</small></h3>
+<div class="tw"><div class="bra">
+ <div class="ah">1 · Starts a run</div><div></div><div class="ah">2 · OCI Data Flow, dedicated pool</div><div></div><div class="ah">3 · Reads and writes</div>
+ <div class="col">
+  <div class="ab x-l"><span class="tag">Nightly</span><b>EDPSPARK launcher</b> (DI task)<div class="w">group runs on 0.3.0: <code>--project P --part k/N</code></div></div>
+  <div class="ab x-m"><span class="tag">Morning</span><b>Airflow commit-error sensor</b><div class="w">cleanup + re-make on 0.3.2</div></div>
+  <div class="ab x-d"><span class="tag">Daytime</span><b>Operator</b><div class="w"><code>batch_test.py</code><code>missed_slices.py</code>backfills, every change with <code>--confirm</code></div></div>
+ </div>
+ {{ bar() }}
+ <div class="col">
+  <div class="ab x-d"><b>Application</b> prod-edpspark-batch_ingestion-{v}
+   <div class="w"><code>oci://dataflow-scripts@examplens/prod/jobs/batch_ingestion-{v}/</code>one script = runner + PROD job sources; 180 min limit</div></div>
+  <div class="ab x-d"><b>BatchRunner</b><div class="w">one SparkSession and one Oracle pool for all tables; per table a private Spark conf view;
+   delta, then postprocess; timeouts, deadline, one <code>BATCH_SUMMARY</code> line on stdout</div></div>
+  <div class="ab x-c"><b>Framework zip</b> edpspark-framework-1.1<div class="w">EdpSpark lifecycle: context, read, write, ADW external table, audit</div></div>
+ </div>
+ {{ bar() }}
+ <div class="col">
+  <div class="ab x-l"><span class="tag">Sources</span><div class="w">Oracle and SQL Server by JDBC since the watermark; SharePoint lists (2.1.0 only)</div></div>
+  <div class="ab x-m"><span class="tag">Object Storage</span><code>{HOST}{LOCATION}TABLE_DELTA/load_dt=…</code><code>{HOST}{LOCATION}TABLE/load_dt=…</code><code>quarantine/autobf/{day}/</code></div>
+  <div class="ab x-d"><span class="tag">ADW ETLUSER</span><code>EDP_JOB_REGISTRY · EDP_BATCH_GROUP_CFG</code><code>EDP_JOB_AUDIT</code>
+   <div class="w">external partitioned tables over RAW (DBMS_CLOUD), read by the DWH MERGE scripts into BASE</div></div>
+  <div class="ab x-c"><span class="tag">OCI Vault</span><div class="w">JDBC and ADW passwords by secret OCID; ADW wallet from Object Storage at run time</div></div>
+ </div>
+</div></div>
+
+<h3>Data flow of one table <small>process date D</small></h3>
+<div class="tw"><div class="bfl">
+ <div class="ab x-l"><b>Source table</b><div class="w">rows newer than the watermark (ORA_ROWSCN or incremental column)</div></div>{{ bar() }}
+ <div class="ab x-m"><b>_DELTA slice</b><code>TABLE_DELTA/load_dt=D</code><div class="w">audit SUCCESS stores the new watermark (WATERMARK_VALUE)</div></div>{{ bar() }}
+ <div class="ab x-m"><b>Anti-join</b><div class="w">_DELTA slice against the whole RAW folder on EDP_ROW_HASH</div></div>{{ bar() }}
+ <div class="ab x-m"><b>RAW slice</b><code>TABLE/load_dt=D</code><div class="w">only rows not yet in RAW</div></div>{{ bar() }}
+ <div class="ab x-d"><b>ADW external table</b><div class="w">partition registered by the framework</div></div>{{ bar() }}
+ <div class="ab x-d"><b>BASE</b><div class="w">DWH SCRIPT_SQL MERGE, nightly</div></div>
+</div></div>
+<div class="warnbox">When the postprocess aborts, the RAW slice is missing while the watermark has moved on. The commit-error sweep
+ finds it; a <b>--postprocess-only</b> run re-makes it (watermark untouched); a one-off MERGE brings it into BASE,
+ because BASE scripts that read only the newest slice never see it.</div>
+
+<h3>Nightly group run</h3>
+<div class="tw">
+<svg class="sq" viewBox="0 0 1100 466" role="img" aria-label="Sequence of a nightly group run">
+<defs><marker id="sqa1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f2937"/></marker></defs>
+<rect class="lp" x="20" y="203" width="1060" height="198" rx="6"/>
+<text class="lt" x="26" y="216">each table (threads, FAIR pools)</text>
+<line class="ll" x1="70" y1="34" x2="70" y2="458"/>
+<rect class="pb" x="8" y="6" width="124" height="28" rx="5"/>
+<text class="pn" x="70" y="25" text-anchor="middle">Launcher (DI)</text>
+<line class="ll" x1="262" y1="34" x2="262" y2="458"/>
+<rect class="pb" x="200" y="6" width="124" height="28" rx="5"/>
+<text class="pn" x="262" y="25" text-anchor="middle">Data Flow</text>
+<line class="ll" x1="454" y1="34" x2="454" y2="458"/>
+<rect class="pb" x="392" y="6" width="124" height="28" rx="5"/>
+<text class="pn" x="454" y="25" text-anchor="middle">BatchRunner</text>
+<line class="ll" x1="646" y1="34" x2="646" y2="458"/>
+<rect class="pb" x="584" y="6" width="124" height="28" rx="5"/>
+<text class="pn" x="646" y="25" text-anchor="middle">ADW metadata</text>
+<line class="ll" x1="838" y1="34" x2="838" y2="458"/>
+<rect class="pb" x="776" y="6" width="124" height="28" rx="5"/>
+<text class="pn" x="838" y="25" text-anchor="middle">Source DB</text>
+<line class="ll" x1="1030" y1="34" x2="1030" y2="458"/>
+<rect class="pb" x="968" y="6" width="124" height="28" rx="5"/>
+<text class="pn" x="1030" y="25" text-anchor="middle">Object Storage</text>
+<line class="ms" x1="70" y1="62" x2="259" y2="62" marker-end="url(#sqa1)"/>
+<text x="166" y="57" text-anchor="middle">start --project P --part k/N</text>
+<line class="ms" x1="262" y1="89" x2="451" y2="89" marker-end="url(#sqa1)"/>
+<text x="358" y="84" text-anchor="middle">run_batch()</text>
+<line class="ms" x1="454" y1="116" x2="643" y2="116" marker-end="url(#sqa1)"/>
+<text x="550" y="111" text-anchor="middle">group INGESTION_VERSION</text>
+<path class="ms" d="M454 133 h34 v12 h-32" marker-end="url(#sqa1)"/>
+<text x="494" y="143">load + sha256-check job source</text>
+<line class="ms" x1="454" y1="170" x2="643" y2="170" marker-end="url(#sqa1)"/>
+<text x="550" y="165" text-anchor="middle">tables + 30 nights of step times</text>
+<path class="ms" d="M454 187 h34 v12 h-32" marker-end="url(#sqa1)"/>
+<text x="494" y="197">longest-first split, keep part k</text>
+<line class="ms" x1="454" y1="224" x2="643" y2="224" marker-end="url(#sqa1)"/>
+<text x="550" y="219" text-anchor="middle">audit RUNNING</text>
+<line class="ms" x1="454" y1="251" x2="835" y2="251" marker-end="url(#sqa1)"/>
+<text x="646" y="246" text-anchor="middle">JDBC read since watermark</text>
+<line class="ms" x1="454" y1="278" x2="1027" y2="278" marker-end="url(#sqa1)"/>
+<text x="742" y="273" text-anchor="middle">write TABLE_DELTA slice</text>
+<line class="ms" x1="454" y1="305" x2="643" y2="305" marker-end="url(#sqa1)"/>
+<text x="550" y="300" text-anchor="middle">external table + audit SUCCESS</text>
+<line class="ms" x1="454" y1="332" x2="1027" y2="332" marker-end="url(#sqa1)"/>
+<text x="742" y="327" text-anchor="middle">read _DELTA slice + RAW folder</text>
+<line class="ms" x1="454" y1="359" x2="1027" y2="359" marker-end="url(#sqa1)"/>
+<text x="742" y="354" text-anchor="middle">write RAW slice (anti-join)</text>
+<line class="ms" x1="454" y1="386" x2="643" y2="386" marker-end="url(#sqa1)"/>
+<text x="550" y="381" text-anchor="middle">partition + audit SUCCESS</text>
+<line class="ms" x1="454" y1="413" x2="265" y2="413" marker-end="url(#sqa1)"/>
+<text x="358" y="408" text-anchor="middle">stdout BATCH_SUMMARY</text>
+</svg></div>
+<h3>Backfill of missed slices <small>0.3.3, daytime, before the 20:00 DWH gate</small></h3>
+<div class="tw">
+<svg class="sq" viewBox="0 0 1100 412" role="img" aria-label="Sequence of a 0.3.3 backfill of missed slices">
+<defs><marker id="sqa2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f2937"/></marker></defs>
+<rect class="lp" x="20" y="203" width="1060" height="63" rx="6"/>
+<text class="lt" x="26" y="216">each table, own load_dt</text>
+<line class="ll" x1="70" y1="34" x2="70" y2="404"/>
+<rect class="pb" x="8" y="6" width="124" height="28" rx="5"/>
+<text class="pn" x="70" y="25" text-anchor="middle">Operator</text>
+<line class="ll" x1="262" y1="34" x2="262" y2="404"/>
+<rect class="pb" x="200" y="6" width="124" height="28" rx="5"/>
+<text class="pn" x="262" y="25" text-anchor="middle">missed_slices.py</text>
+<line class="ll" x1="454" y1="34" x2="454" y2="404"/>
+<rect class="pb" x="392" y="6" width="124" height="28" rx="5"/>
+<text class="pn" x="454" y="25" text-anchor="middle">Object Storage</text>
+<line class="ll" x1="646" y1="34" x2="646" y2="404"/>
+<rect class="pb" x="584" y="6" width="124" height="28" rx="5"/>
+<text class="pn" x="646" y="25" text-anchor="middle">Data Flow</text>
+<line class="ll" x1="838" y1="34" x2="838" y2="404"/>
+<rect class="pb" x="776" y="6" width="124" height="28" rx="5"/>
+<text class="pn" x="838" y="25" text-anchor="middle">BatchRunner 0.3.3</text>
+<line class="ll" x1="1030" y1="34" x2="1030" y2="404"/>
+<rect class="pb" x="968" y="6" width="124" height="28" rx="5"/>
+<text class="pn" x="1030" y="25" text-anchor="middle">ADW</text>
+<line class="ms" x1="70" y1="62" x2="259" y2="62" marker-end="url(#sqa2)"/>
+<text x="166" y="57" text-anchor="middle">plan, precheck (read-only)</text>
+<line class="ms" x1="262" y1="89" x2="451" y2="89" marker-end="url(#sqa2)"/>
+<text x="358" y="84" text-anchor="middle">list _DELTA and RAW slices</text>
+<line class="ms" x1="70" y1="116" x2="259" y2="116" marker-end="url(#sqa2)"/>
+<text x="166" y="111" text-anchor="middle">run --confirm (daytime)</text>
+<line class="ms" x1="262" y1="143" x2="643" y2="143" marker-end="url(#sqa2)"/>
+<text x="454" y="138" text-anchor="middle">start --postprocess-only --job-dates</text>
+<line class="ms" x1="646" y1="170" x2="835" y2="170" marker-end="url(#sqa2)"/>
+<text x="742" y="165" text-anchor="middle">run_batch()</text>
+<line class="ms" x1="838" y1="197" x2="457" y2="197" marker-end="url(#sqa2)"/>
+<text x="646" y="192" text-anchor="middle">preflight: _DELTA has data, RAW empty</text>
+<line class="ms" x1="838" y1="224" x2="457" y2="224" marker-end="url(#sqa2)"/>
+<text x="646" y="219" text-anchor="middle">anti-join, write RAW slice</text>
+<line class="ms" x1="838" y1="251" x2="1027" y2="251" marker-end="url(#sqa2)"/>
+<text x="934" y="246" text-anchor="middle">audit row, watermark untouched</text>
+<line class="ms" x1="838" y1="278" x2="649" y2="278" marker-end="url(#sqa2)"/>
+<text x="742" y="273" text-anchor="middle">stdout BATCH_SUMMARY</text>
+<line class="ms" x1="262" y1="305" x2="643" y2="305" marker-end="url(#sqa2)"/>
+<text x="454" y="300" text-anchor="middle">read spark_application_stdout</text>
+<path class="ms" d="M262 322 h34 v12 h-32" marker-end="url(#sqa2)"/>
+<text x="302" y="332">append state jsonl</text>
+<line class="ms" x1="70" y1="359" x2="1027" y2="359" marker-end="url(#sqa2)"/>
+<text x="550" y="354" text-anchor="middle">catch-up MERGEs (named go)</text>
+</svg></div>
+
+<h3>Main components</h3>
+<div class="tw"><table>
+ <tr><th>Component</th><th>Role</th></tr>
+ <tr><td><code>run_batch()</code></td><td>Entry point: parses the arguments, start, run, stop; prints one BATCH_SUMMARY line; fails the run if any table failed.</td></tr>
+ <tr><td><code>BatchRunner</code></td><td>Owns the SparkSession and the shared Oracle pool; resolves the ingestion version; plans; preflight and cleanup; runs tables serially or on threads; a watchdog cancels overdue delta steps.</td></tr>
+ <tr><td><code>BatchJobMixin</code></td><td>Lets a PROD job run as one table of a batch: arguments from the batch, private Spark conf view, audit key {run}:{TABLE_ID}, no spark.stop per table.</td></tr>
+ <tr><td><code>BatchCatalog</code></td><td>Read-only metadata SQL: project tables (the launcher's own query), 30 nights of step times, group version, table storage.</td></tr>
+ <tr><td><code>load_embedded</code></td><td>sha256-checks a PROD job source and executes it into its own module, only for the run's version.</td></tr>
+ <tr><td><code>build_parts</code></td><td>--part k/N: longest-first split by mean nightly minutes; the same in every part.</td></tr>
+ <tr><td><code>cleanup_plan</code></td><td>Slice state MISSING, EMPTY, TEMP, PARTIAL or COMPLETE; what may be quarantined and deleted.</td></tr>
+ <tr><td><code>build_batch_script.py</code></td><td>Builds dist/batch_ingestion-{v}.py; refuses a version that is already deployed.</td></tr>
+</table></div>
+
+<div class="grid2">
+ <div><h3>Run modes</h3><div class="tw"><table>
+  <tr><th>Mode</th><th>Flags</th><th>Per table</th></tr>
+  <tr><td>Group run</td><td><code>--project P --part k/N</code></td><td>delta, then postprocess if the delta succeeded</td></tr>
+  <tr><td>Manual list</td><td><code>--jobs A,B --ingestion-version V</code></td><td>same</td></tr>
+  <tr><td>Full load</td><td>no active _DELTA row</td><td>one ingestion step on the base job</td></tr>
+  <tr><td>Re-make slice</td><td><code>--postprocess-only</code></td><td>postprocess only, watermark untouched</td></tr>
+  <tr><td>Clean commit</td><td><code>--clean-failed-slice</code> <code>--clean-only</code></td><td>quarantine _temporary, delete leftovers</td></tr>
+  <tr><td>Several nights</td><td><code>--job-dates JOB=LOAD_DT,…</code></td><td>postprocess with its own date, once per run</td></tr>
+ </table></div></div>
+ <div><h3>Versions</h3><div class="tw"><table>
+  <tr><th>Version</th><th>Added</th><th>Used by</th></tr>
+  <tr><td>0.1.0</td><td>several tables in one application</td><td>tests</td></tr>
+  <tr><td>0.2.0</td><td>--project, parts, timeouts, deadline</td><td>group migration</td></tr>
+  <tr class="hl"><td>0.3.0</td><td>all ingestion versions, one per run</td><td><b>nightly batch loader</b></td></tr>
+  <tr><td>0.3.1</td><td>--postprocess-only</td><td>backfill lanes</td></tr>
+  <tr class="hl"><td>0.3.2</td><td>slice cleanup modes</td><td><b>Airflow commit-error sensor</b></td></tr>
+  <tr><td>0.3.3</td><td>--job-dates</td><td>Missed-slice backfill</td></tr>
+ </table></div></div>
+</div>
+
+<div class="grid2">
+ <div><h3>Configuration</h3>
+  <ul class="flags">
+   <li><b>Arguments:</b> --process-date YYYY-MM-DD-HH24-MI-SS (local), --threads up to 8, --table-timeout-minutes, --max-run-minutes, --exclude-table-ids, --ingestion-version (must match EDP_BATCH_GROUP_CFG, never defaulted).</li>
+   <li><b>Metadata:</b> EDP_JOB_REGISTRY (storage, format, partitioning), EDP_BATCH_GROUP_CFG (version per group), properties loaded as edpspark.* Spark keys, EDP_JOB_AUDIT.</li>
+   <li><b>Spark run settings</b> (runner/scripts/run_conf.py): dynamic allocation 1–5 executors; FAIR scheduler with threads; parquet rebase write LEGACY, read CORRECTED; Oracle TCP keepalive on executors.</li>
+   <li><b>Secrets:</b> none in the repository; Vault secret OCIDs and the ADW wallet are read at run time.</li>
+  </ul></div>
+ <div><h3>How it is run</h3>
+  <ul class="flags">
+   <li><b>Test:</b> <code>cd runner; python -m pytest tests -q</code></li>
+   <li><b>Build:</b> bump VERSION, <code>python build_batch_script.py</code></li>
+   <li><b>Deploy:</b> <code>batch_test.py --version {v} upload --confirm</code>, then <code>create-app --confirm</code>: always a new path and a new application.</li>
+   <li><b>Start:</b> <code>batch_test.py start --project P --part k/N --confirm</code>, or a backfill with <code>--postprocess-only --job-dates-file</code>.</li>
+   <li><b>Follow:</b> <code>watch</code>, <code>logs</code> (BATCH_SUMMARY), then runner/sql/validate_batch_test.sql.</li>
+  </ul></div>
+</div>
+<p class="small muted">Rules: PROD writes only with --confirm or a named go; a backfill is refused when the RAW slice holds data or _temporary or
+ the _DELTA slice is empty; one ingestion version per run and a table at most once per run.</p>
+</section>

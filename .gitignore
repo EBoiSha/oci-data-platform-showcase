@@ -1,0 +1,73 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# dbt
+transformation/dbt/target/
+transformation/dbt/dbt_packages/
+transformation/dbt/logs/
+transformation/dbt/profiles.yml
+
+# Airflow
+orchestration/airflow/logs/
+airflow.db
+airflow.cfg
+webserver_config.py
+
+# Spark
+spark-warehouse/
+metastore_db/
+derby.log
+
+# Secrets and connection material (never commit)
+*.env
+.env*
+!*.env.template
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.sso
+wallet*/
+Wallet_*/
+tnsnames.ora
+sqlnet.ora
+cwallet.sso
+ewallet.p12
+.oci/
+*.pgpass
+*.htpasswd
+
+# Data files
+*.parquet
+*.csv
+*.tsv
+*.xlsx
+*.dmp
+
+# Generated demo output
+dashboard/demo/sample_data.json
+dashboard/demo/index.html
+_site/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Agent session state
+ai-workflow/.claude/hooks/.state/
+ai-workflow/.claude/settings.local.json

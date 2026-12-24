@@ -1,0 +1,11 @@
+vars:
+  # Request Workflow report (models/marts/request_workflow).
+  req_wf_start_date: "2023-01-01"               # window start, as in the source report
+  req_wf_rev_users_source: base                 # base = the full table kept in BASE; raw = fallback
+  req_wf_segment_column: customer_segment  # BASE_CLIENT_DET column with the customer segment
+
+  # Oracle target verification. The on-run-start guard compares the
+  # live session with this before anything is built; a target missing here is refused.
+  edp_targets:
+    sit: {database: EXAMPLEDB_EDPSIT, user: DBT_EDP, schema: DBT_EDP}
+    prd: {database: EXAMPLEDB_EDPPROD, user: DBT_EDP, schema: DBT_EDP}

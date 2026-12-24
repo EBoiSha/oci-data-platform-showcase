@@ -1,0 +1,50 @@
+name: dbt_edp
+version: "0.1.0"
+config-version: 2
+profile: dbt_edp
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+
+clean-targets: ["docs/target"]
+
+on-run-start:
+  - "{{ edp_assert_target() }}"
+  - "{{ edp_prepare_constraints() }}"
+
+on-run-end:
+  - "{{ edp_apply_constraints() }}"
+
+models:
+  dbt_edp:
+    +materialized: view
+    intermediate:
+      +materialized: view
+    marts:
+      +materialized: table
+      service_dashboard:
+        # Readers use the views in schema SERVICE_DASHBOARD (airflow_edp infra/prod/db/service_dashboard/02), not these tables.
+        # A view owner needs SELECT with grant option on the table; each build recreates the table and drops
+        # that grant, so it is given again after every build.
+        +post-hook:
+          - "grant select on {{ this }} to SERVICE_DASHBOARD with grant option"
+      kpi_report:
+        # Readers use the view KPI_REPORT.FACT_TICKETS (airflow_edp infra/prod/db/kpi_report/01), not this table.
+        # Each build recreates the table and drops the view owner's grant, so it is given again after every build.
+        +post-hook:
+          - "grant select on {{ this }} to KPI_REPORT with grant option"
+      request_workflow:
+        # Readers use the views in schema REQUEST_WORKFLOW (airflow_edp infra/prod/db/request_workflow/01), not these tables.
+        # Each build recreates the tables and drops the view owner's grant, so it is given again after every build.
+        +post-hook:
+          - "grant select on {{ this }} to REQUEST_WORKFLOW with grant option"
+
+seeds:
+  dbt_edp:
+    +quote_columns: false
+
+data_tests:
+  dbt_edp:
+    +store_failures: false

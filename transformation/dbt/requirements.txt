@@ -1,0 +1,6 @@
+# Exact versions, the same in SIT and PROD. requirements.lock holds the full set (every
+# dependency, frozen from the PROD VMs) and is installed as constraints:
+#   pip install -r requirements.txt -c requirements.lock
+# Upgrade: change both files in one PR; install in SIT first, then in PROD with a release of its own.
+dbt-core==1.12.6
+dbt-oracle==1.12.0

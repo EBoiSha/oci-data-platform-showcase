@@ -1,0 +1,35 @@
+name: dashboard demo
+
+# Renders the status dashboard from synthetic data and publishes it with GitHub Pages.
+# Pages on a private repository needs a paid GitHub plan; on a public repository it is free.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r dashboard/requirements.txt
+      - name: Render demo page
+        working-directory: dashboard
+        run: |
+          mkdir -p ../_site
+          python demo/make_sample_data.py > demo/sample_data.json
+          python app/edpmon_render.py --from-json demo/sample_data.json --out ../_site/index.html
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v4

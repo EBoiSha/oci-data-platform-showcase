@@ -1,0 +1,13 @@
+# /etc/systemd/system/edpmon-render.timer: 3 min after each ADMIN.EDPMON_CAPTURE run (:00 :15 :30 :45).
+# Enabled on the active VM only (VM 2); VM 1 keeps it disabled as the cold copy.
+[Unit]
+Description=EDP status page: render every 15 minutes
+
+[Timer]
+OnCalendar=*-*-* *:03,18,33,48:00
+AccuracySec=15s
+Persistent=false
+Unit=edpmon-render.service
+
+[Install]
+WantedBy=timers.target

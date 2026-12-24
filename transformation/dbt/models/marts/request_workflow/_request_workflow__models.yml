@@ -1,0 +1,52 @@
+version: 2
+
+# Request Workflow report (Power BI), moved from CORE standby queries to BASE.
+# Replaces BASE_COMMON.DIM_REQ_WF_REQUEST_ROLLUP / DIM_OFFER_AMOUNT / DIM_CONTRACT_FINALIZE and their
+# ETLUSER scheduler jobs REFRESH_* once the report reads these tables.
+models:
+- name: request_workflow_requests
+  description: Table "Data". One row per request (2023-01-01 .. yesterday 00:00) and offer, plus its contract.
+    Column names and meanings as in the CORE query; day counts as core.day_count / core.day_count_rev.
+  columns:
+  - name: request_no
+    data_tests: [not_null]
+  - name: is_request
+    data_tests:
+    - accepted_values:
+        arguments: {values: [1]}
+  - name: pending_with_rev
+    description: A OFFER workflow row of the request is Notified to an active REV team user (int_req_wf__rev_users).
+  - name: pending_with_sales
+    description: No contract, a Notified row of the same branch and category group to a non-REV user, and no 'Approve' row
+      notified after 2022.
+  - name: pending_with_sales_feedback
+    description: As pending_with_sales, but the request has an 'Approve' row notified after 2022.
+  - name: tat_for_pending_rev
+    description: Working days (no weekend days, fractional) summed over the request's OFFER rows of REV users, when pending
+      with REV; else 0.
+  - name: edp_refreshed_at
+    description: Build time in local time; TAT of open rows runs to this time (the source uses SYSDATE, local time, at query time).
+
+- name: request_workflow_categories
+  description: Table "Categories". One row per category of a Unit A category group.
+  columns:
+  - name: category_code
+    data_tests: [not_null, unique]
+
+- name: request_workflow_regions
+  description: Table "Regions".
+  columns:
+  - name: region_code
+    data_tests: [not_null, unique]
+
+- name: request_workflow_channels
+  description: Table "Channels".
+  columns:
+  - name: channel_code
+    data_tests: [not_null, unique]
+
+- name: request_workflow_segments
+  description: Table "Business" (static list from the Power BI model).
+  columns:
+  - name: segment_code
+    data_tests: [not_null, unique]

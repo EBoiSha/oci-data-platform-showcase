@@ -1,0 +1,17 @@
+version: 2
+
+models:
+- name: int_req_wf__requests
+  description: Latest BASE version per CORE request key (REQUEST_NO, CATEGORY_GROUP) in the report window.
+  data_tests:
+  - unique_combination_of_columns:
+      arguments: {combination_of_columns: [request_no, category_group]}
+- name: int_req_wf__rev_users
+  description: Active REV team logins (job titles 10, 20, 30; status A). Source per var req_wf_rev_users_source.
+  columns:
+  - name: login_id
+    data_tests: [not_null, unique]
+- name: int_req_wf__notifications
+  description: OFFER workflow rows of the requests in scope (BASE = copy of CORE), with REV flag and working days per row.
+- name: int_req_wf__request_workflow
+  description: Workflow flags per request (request level and branch/category group level of the source subqueries).

@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>EDP Status</title>
+<link rel="icon" type="image/svg+xml" href="{{ favicon }}">
+<style>
+:root{--dark:#1f2937;--accent:#0d9488;--focus:#2563eb;--lav:#cbd5e1;--tint:#f1f5f9;--ink:#0f172a;--ink2:#475569;
+ --line:#e2e8f0;--bg:#f8fafc;--card:#fff;--g:#16a34a;--a:#d97706;--r:#dc2626;--k:#94a3b8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Arial,Helvetica,sans-serif}
+header{background:var(--dark);color:#fff;padding:10px 16px;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline}
+header b{font-size:18px;letter-spacing:.2px} header span{color:var(--lav);font-size:12px}
+.banner{padding:7px 16px;font-size:13px} .banner.mock{background:#e2e8f0;color:var(--dark)}
+.banner.stale{background:#FDECEE;color:#991b1b;display:none;font-weight:700}
+nav{background:var(--tint);border-bottom:1px solid var(--lav);padding:0 10px;display:flex;flex-wrap:wrap;position:sticky;top:0;z-index:2}
+nav button{border:0;background:none;padding:10px 14px;font:inherit;color:var(--ink2);cursor:pointer;border-bottom:3px solid transparent}
+nav button.on{color:var(--dark);font-weight:700;border-bottom-color:var(--accent)}
+nav button:focus-visible,.pick button:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+main{max-width:1320px;margin:0 auto;padding:14px 16px 40px}
+section.tab{display:none} section.tab.on{display:block}
+h2{font-size:16px;color:var(--dark);margin:18px 0 8px} h2 small,h3 small{font-weight:400;color:var(--ink2);font-size:12px;margin-left:6px}
+h3{font-size:14px;color:var(--dark);margin:14px 0 6px}
+.tiles{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.tile{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--k);border-radius:8px;padding:7px 9px;min-width:0}
+.tile .td{display:flex;justify-content:space-between;align-items:center;gap:4px;font-size:12px;color:var(--ink2)}
+.tile .tb{font-size:20px;font-weight:700;color:var(--dark);margin-top:2px}
+.tile .tm,.tile .tl{font-size:12.5px} .tile .tn{font-size:11.5px;color:var(--ink2);border-top:1px solid var(--line);margin-top:4px;padding-top:3px;min-height:2.4em}
+.chip{display:inline-block;color:#fff;font-size:11px;font-weight:700;border-radius:9px;padding:1px 7px;white-space:nowrap}
+.s-GREEN{background:var(--g)} .s-AMBER{background:var(--a)} .s-RED{background:var(--r)} .s-GREY{background:var(--k)}
+.bt-GREEN{border-top-color:var(--g)} .bt-AMBER{border-top-color:var(--a)} .bt-RED{border-top-color:var(--r)} .bt-GREY{border-top-color:var(--k)}
+.bl-GREEN{border-left-color:var(--g)} .bl-AMBER{border-left-color:var(--a)} .bl-RED{border-left-color:var(--r)} .bl-GREY{border-left-color:var(--k)}
+.ov{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:14px}
+.now{background:var(--tint);border-radius:10px;padding:8px 12px;align-self:start}
+.nk{display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:7px 0}.nk:last-child{border:0}
+.nv{font-size:22px;font-weight:700;color:var(--dark);min-width:58px;text-align:right}.nl{font-size:12px;color:var(--ink2)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th{background:var(--dark);color:#fff;text-align:left;font-weight:700;padding:5px 7px;white-space:nowrap}
+td{border-bottom:1px solid var(--line);padding:4px 7px;vertical-align:top}
+td.r,th.r{text-align:right} tr.mute td{color:var(--ink2)} tr.hl td{background:#fffbeb}
+.pill{display:inline-block;font-size:11px;font-weight:700;border-radius:9px;padding:0 7px;color:#fff;white-space:nowrap}
+.p-r{background:var(--r)}.p-a{background:var(--a)}.p-g{background:var(--g)}.p-k{background:var(--k)}
+.p-o{background:#fff;color:var(--dark);border:1px solid var(--dark)}
+.pick{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+.pick button{border:1px solid var(--lav);background:#fff;border-radius:16px;padding:4px 11px;font:inherit;font-size:13px;cursor:pointer;color:var(--ink)}
+.pick button.on{background:var(--dark);color:#fff;border-color:var(--dark)}
+.pick i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:0}
+.night{display:none}.night.on{display:block}
+.gday{display:none}.gday.on{display:block} details summary{cursor:pointer;color:var(--dark);margin:6px 0}
+.sum{font-size:14px;margin:2px 0 10px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+.flags{list-style:none;margin:0;padding:0}.flags li{padding:4px 0;border-bottom:1px solid var(--line);font-size:13px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.d-GREEN{background:var(--g)}.d-AMBER{background:var(--a)}.d-RED{background:var(--r)}.d-GREY{background:var(--k)}
+.muted{color:var(--ink2)} .small{font-size:12px}
+.err{font-family:Consolas,monospace;font-size:11.5px;color:var(--ink2);word-break:break-word}
+.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.chart{width:100%;height:auto;display:block}.chart .ax{font-size:10px;fill:var(--ink2)}
+.chart .grid{stroke:#e2e8f0;stroke-width:1}.chart .base{stroke:#cbd5e1}.chart .ref{stroke:var(--a);stroke-dasharray:4 3}
+.chart .pt:hover circle:first-child{r:6}.chart .bar:hover path{opacity:.8}
+.jobs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.job{background:#fff;border:1px solid var(--line);border-left:5px solid var(--k);border-radius:6px;padding:6px 9px;font-size:12.5px}
+.job b{display:block;color:var(--dark);font-size:13.5px}
+.info{border-left:4px solid var(--k);background:#f1f5f9;padding:6px 10px;font-size:13px;margin:6px 0}
+.warnbox{border-left:4px solid var(--a);background:#fef6e7;padding:6px 10px;font-size:13px;margin:6px 0}
+.arch{display:grid;grid-template-columns:minmax(0,1.15fr) 30px minmax(0,1fr) 30px minmax(0,1.1fr) 30px minmax(0,.95fr);gap:10px 0;min-width:1080px;margin:6px 0 4px}
+.zone{font-size:11.5px;font-weight:700;color:var(--dark);background:var(--tint);border:1px dashed var(--lav);border-radius:6px;padding:4px 9px}
+.ah{font-size:11.5px;font-weight:700;color:var(--ink2);text-transform:uppercase;letter-spacing:.4px;align-self:end}
+.ab{background:#fff;border:1px solid var(--line);border-left:5px solid var(--x,var(--k));border-radius:7px;padding:6px 9px;font-size:12.5px;min-width:0}
+.ab b{color:var(--dark)} .ab code{display:block;font:11.5px/1.4 Consolas,monospace;color:var(--dark);word-break:break-word}
+.ab .w{color:var(--ink2);font-size:11.5px;margin-top:3px} .ab .tag{display:inline-block;font-size:11px;font-weight:700;color:#fff;background:var(--x,var(--k));border-radius:9px;padding:0 7px;margin-bottom:3px}
+.ar{height:100%;display:flex;align-items:center;justify-content:center;color:var(--x,var(--k))} .ar svg{width:26px;height:14px}
+.x-l{--x:#2563eb}.x-m{--x:#0d9488}.x-d{--x:#1f2937}.x-c{--x:#94a3b8}
+.dl{grid-column:7;grid-row:3 / span 4;display:flex;flex-direction:column;gap:0}
+.dl .ab{--x:var(--g)} .dn{text-align:center;color:var(--ink2);font-size:11px;padding:2px 0;line-height:1.2}
+svg.tl{width:100%;min-width:900px;height:auto;display:block} svg.tl text{font-size:11px;fill:var(--ink)} svg.tl .ax{fill:var(--ink2);font-size:10.5px}
+svg.tl .ln{font-weight:700;fill:var(--dark)} svg.tl .g{stroke:#e2e8f0} svg.tl .tk{stroke:var(--ink2);stroke-width:1}
+.bra{display:grid;grid-template-columns:minmax(0,1fr) 30px minmax(0,1.1fr) 30px minmax(0,1.2fr);gap:6px 0;min-width:980px;margin:6px 0 4px}
+.bra .col{display:flex;flex-direction:column;gap:8px;justify-content:center}
+.bfl{display:grid;grid-template-columns:minmax(0,1fr) 26px minmax(0,1fr) 26px minmax(0,1fr) 26px minmax(0,1fr) 26px minmax(0,1fr) 26px minmax(0,1fr);min-width:1080px;margin:6px 0 4px}
+svg.sq{width:100%;min-width:900px;height:auto;display:block;margin:4px 0 8px} svg.sq text{font-size:12px;fill:var(--ink)} svg.sq .pb{fill:var(--dark)} svg.sq .pn{font-weight:700;fill:#fff}
+svg.sq .ll{stroke:var(--lav);stroke-dasharray:4 3} svg.sq .ms{stroke:var(--dark);stroke-width:1.4;fill:none} svg.sq .lp{fill:var(--tint);stroke:var(--lav)} svg.sq .lt{font-weight:700;fill:var(--ink2);font-size:11px}
+dl.defs{display:grid;grid-template-columns:220px minmax(0,1fr);gap:4px 14px;margin:0} dl.defs dt{font-weight:700;color:var(--dark)} dl.defs dd{margin:0}
+@media (max-width:1100px){.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}.ov,.grid2,.grid3,.charts{grid-template-columns:minmax(0,1fr)}.jobs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:600px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.jobs{grid-template-columns:repeat(2,minmax(0,1fr))}dl.defs{grid-template-columns:minmax(0,1fr)}main{padding:10px 16px 30px}}
+</style>
+</head>
+{% macro chip(s) %}<span class="chip s-{{ s }}">{{ LABEL[s] }}</span>{% endmacro %}
+<body data-rendered="{{ rendered_ms }}">
+<header><b>EDP Status</b>
+ <span>rendered {{ dlabel(rendered.date()) }} {{ rendered.strftime('%H:%M') }} local</span>
+ <span>loads captured {{ hm(loads_at) }} · maintenance captured {{ hm(dwhm_at) }}</span>
+ <span>all times local</span></header>
+{% if meta.mode %}<div class="banner mock">{{ meta.mode }}</div>{% endif %}
+{% if not meta.capture_log.ok %}<div class="banner stale" style="display:block">The last capture failed at {{ hm(meta.capture_log.at) }}: the load figures below are from the capture before it.</div>{% endif %}
+<div class="banner stale" id="stale">This page is more than 45 minutes old: the refresh has stopped. The figures below may be out of date.</div>
+<nav role="tablist">
+ <button class="on" data-tab="overview" role="tab">Overview</button>
+ <button data-tab="loads" role="tab">Loads</button>
+ <button data-tab="merge" role="tab">MERGE loads</button>
+ <button data-tab="dwhm" role="tab">Index + stats</button>
+ <button data-tab="arch" role="tab">Data sources</button>
+ <button data-tab="batchrunner" role="tab">BatchRunner</button>
+ <button data-tab="defs" role="tab">Definitions</button>
+</nav>
+<main>
+
+{# ============================== OVERVIEW ============================== #}
+<section class="tab on" id="overview">
+<div class="ov"><div>
+ <h2>Nightly loads <small>last 7 nights · effective / expected tables · last load end (target {{ S.target_last_end }})</small></h2>
+ <div class="tiles">
+ {% for n in L.nights %}
+  <div class="tile bt-{{ n.status }}" title="{{ n.status_reason or 'all checks passed' }}">
+   <div class="td">{{ n.label }} {{ chip(n.status) }}</div>
+   <div class="tb">{{ '%.1f'|format(n.effective_pct) }} %</div>
+   <div class="tm">{{ num(n.effective) }} / {{ num(n.expected) }}</div>
+   <div class="tl">last load {{ n.last_load_hhmi }}</div>
+   <div class="tn">{{ n.note }}</div>
+  </div>
+ {% endfor %}
+ </div>
+ <h2>DWH / BASE MERGE loads <small>last 7 days · targets loaded · normally loaded but not today · last MERGE loaded (local)</small></h2>
+ <div class="tiles">
+ {% for g in G.days %}
+  <div class="tile bt-{{ g.status }}">
+   <div class="td">{{ g.label }} {{ chip(g.status) }}</div>
+   <div class="tb">{{ num(g.loaded) }} <span class="small muted">of {{ num(g.targets) }}</span></div>
+   <div class="tm">not loaded: {{ g.new|length }} new · {{ g.chronic|length }} known</div>
+   <div class="tl">last MERGE {{ g.last_end }}</div>
+   <div class="tn">{{ g.note }}</div>
+  </div>
+ {% endfor %}
+ </div>
+ {% if not G.days %}<p class="muted small">No MERGE runs captured yet.</p>{% endif %}
+ <h2>Index + statistics maintenance <small>last 7 days · jobs run / due · CRIT / WARN findings · tables gathered</small></h2>
+ <div class="tiles">
+ {% for t in M.tiles %}
+  <div class="tile bt-{{ t.status }}">
+   <div class="td">{{ t.label }} {{ chip(t.status) }}</div>
+   <div class="tb">{{ t.gathered }} <span class="small muted">gathered</span></div>
+   <div class="tm">jobs {{ t.jobs }}</div>
+   <div class="tl">CRIT / WARN {{ t.crit }} / {{ t.warn }}</div>
+   <div class="tn">{{ t.note }}</div>
+  </div>
+ {% endfor %}
+ </div>
+</div>
+<aside class="now"><h2 style="margin-top:6px">Now</h2>
+ <div class="nk"><div class="nv" style="color:{{ COL.RED if blocking else COL.GREEN }}">{{ blocking|length }}</div>
+  <div class="nl">blocking RUNNING rows older than 3 h<br>(each skips a table tonight)</div></div>
+ <div class="nk"><div class="nv" style="font-size:15px">{{ next_block }}</div><div class="nl">next load block<br>({{ groups_n }} batch groups)</div></div>
+ <div class="nk"><div class="nv" style="color:{{ COL.RED if M.crit_open else COL.GREEN }}">{{ M.crit_open }}</div>
+  <div class="nl">open CRIT findings<br>(index missing / unusable)</div></div>
+ <div class="nk"><div class="nv" style="color:{{ COL.AMBER if M.backlog_old else 'inherit' }}">{{ M.backlog|length }}</div>
+  <div class="nl">changed scripts waiting for review<br>({{ M.backlog_old }} older than 14 days)</div></div>
+ <div class="nk"><div class="nv" style="font-size:15px">{{ meta.capture_log.seconds ~ ' s' if meta.capture_log.seconds is not none else '–' }}</div><div class="nl">last capture took<br>{{ 'ok' if meta.capture_log.ok else 'FAILED' }} at {{ hm(meta.capture_log.at) }}</div></div>
+</aside></div>
+{% if blocking %}<h3>Blocking rows</h3><div class="tw"><table><tr><th>Table</th><th>Group</th><th>Run</th><th>Started</th><th class="r">Hours</th></tr>
+{% for b in blocking %}<tr><td>{{ b.table_id }} {{ b.table_name }}</td><td>{{ b.project_id }}</td><td class="small">{{ b.task_run_id }}</td><td>{{ b.start_time[5:16]|replace('T',' ') }}</td><td class="r">{{ b.hours_running }}</td></tr>{% endfor %}
+</table></div>{% endif %}
+</section>
+
+{# ============================== LOADS ============================== #}
+<section class="tab" id="loads">
+<h2>Night</h2>
+<div class="pick" role="tablist">
+{% for n in L.nights %}<button class="{{ 'on' if loop.first }}" data-night="{{ n.key }}"><i class="d-{{ n.status }}"></i>{{ n.label }}</button>{% endfor %}
+</div>
+{% for n in L.nights %}
+<div class="night {{ 'on' if loop.first }}" data-night="{{ n.key }}">
+ <div class="sum">{{ chip(n.status) }} <b>{{ num(n.effective) }} of {{ num(n.expected) }} effective ({{ n.effective_pct }} %)</b>
+  <span>{{ num(n.batch_ok) }} on the batch route</span><span>last load {{ n.last_load_hhmi }}</span>
+  <span class="muted small">night {{ n.state|lower }}{% if n.status_reason %} · {{ n.status_reason }}{% endif %}</span></div>
+ <div class="grid2"><div>
+  <h3>Groups <small>{{ n.groups|length }} batch groups by time block · rows with an issue first in colour</small></h3>
+  <div class="tw"><table>
+   <tr><th>Block</th><th>Group</th><th class="r">Exp.</th><th class="r">Batch</th><th class="r">Eff.</th><th>Window</th><th class="r">Longest part</th><th>Issue</th></tr>
+   {% for g in n.groups %}<tr class="{{ 'hl' if g.issue else 'mute' }}"><td>{{ g.block_hhmi or '–' }}</td><td>{{ g.project_id }}</td>
+    <td class="r">{{ g.expected }}</td><td class="r">{{ g.batch_ok }}</td><td class="r">{{ g.effective }}</td><td>{{ g.window }}</td>
+    <td class="r">{{ g.max_part_min ~ ' min' if g.max_part_min is not none else '–' }}</td>
+    <td>{% if g.expected and not g.effective %}<span class="pill p-r">no load</span> {% endif %}
+     {% if g.missed %}<span class="pill p-r">{{ g.missed }} missed</span> {% endif %}
+     {% if g.auto_reloaded %}<span class="pill p-g">{{ g.auto_reloaded }} reloaded</span> {% endif %}
+     {% if g.rerun %}<span class="pill p-o">{{ g.rerun }} rerun</span> {% endif %}
+     {% if g.blocking %}<span class="pill p-a">{{ g.blocking }} blocking</span> {% endif %}
+     {% if (g.max_part_min or 0) > S.part_warn_min %}<span class="pill p-a">part {{ g.max_part_min }} min</span>{% endif %}</td></tr>{% endfor %}
+  </table></div>
+ </div><div>
+  <h3>Watch flags</h3>
+  <ul class="flags">{% for f in n.flags %}<li><span class="dot d-{{ f[3] }}"></span>{{ f[0] }}: <b>{{ f[1] }}</b> <span class="muted small">{{ f[2] }}</span></li>{% endfor %}</ul>
+  <h3>DWH / BASE day <small>UTC day {{ n.key }}</small></h3>
+  {% if n.dwh %}<ul class="flags">
+   <li><span class="dot d-{{ 'GREEN' if n.dwh.final == 'Y' else 'GREY' }}"></span>{{ num(n.dwh.loaded) }} of {{ num(n.dwh.targets) }} targets loaded{% if n.dwh.loaded_late %} ({{ n.dwh.loaded_late }} late){% endif %} <span class="muted small">{{ 'final' if n.dwh.final == 'Y' else 'not final before 11:15' }}</span></li>
+   <li><span class="dot d-GREY"></span>did not run {{ n.dwh.did_not_run }} · error {{ n.dwh.error or 0 }} · running {{ n.dwh.running or 0 }}</li>
+   <li><span class="dot d-GREY"></span>{{ num(n.dwh.ok_minutes) }} DWH minutes · last load {{ n.dwh_last }} local</li>
+  </ul>{% else %}<p class="muted">No DWH runs recorded for this day.</p>{% endif %}
+ </div></div>
+
+ {% if n.missed_items %}<h3>Missed tables <small>{{ n.missed_items|length }} with no successful load that night · error type from the last failed step</small></h3>
+ {% if n.missed_items|length > 10 %}<div class="tw"><table><tr><th>Group</th><th>Why</th><th class="r">Tables</th></tr>
+ {% for m in n.missed_summary[:15] %}<tr><td>{{ m.project_id }}</td><td>{{ m.why }}</td><td class="r">{{ m.n }}</td></tr>{% endfor %}
+ </table></div>{% if n.missed_summary|length > 15 %}<p class="small muted">and {{ n.missed_summary|length - 15 }} more group / reason pairs</p>{% endif %}{% endif %}
+ <div class="tw"><table><tr><th>Group</th><th>Table</th><th>Why</th><th class="r">Nights running</th><th>Last error</th></tr>
+ {% for i in n.missed_items[:50] %}<tr><td>{{ i.project_id }}</td><td>{{ i.table_id }} {{ i.table_name }}</td>
+  <td>{{ ERR[i.error_type] if i.error_type else STATE.get(i.state, i.state|lower) }}</td><td class="r">{{ i.missed_streak or '' }}</td>
+  <td class="err">{{ mask(i.error_text, 220) }}</td></tr>{% endfor %}
+ </table></div>{% if n.missed_items|length > 50 %}<p class="small muted">showing 50 of {{ n.missed_items|length }} (longest streaks first); the summary above counts all</p>{% endif %}{% endif %}
+ <div class="grid2"><div>
+ {% if n.reloaded %}<h3>Caught and resolved <small>batch step failed, reloaded automatically the same night</small></h3>
+ <div class="tw"><table><tr><th>Group</th><th>Table</th><th>First error</th></tr>
+ {% for i in n.reloaded %}<tr><td>{{ i.project_id }}</td><td>{{ i.table_id }} {{ i.table_name }}</td><td>{{ ERR.get(i.error_type, 'commit') if i.error_type else 'commit' }}</td></tr>{% endfor %}
+ </table></div>{% endif %}
+ {% if n.long_parts %}<h3>Long batch parts <small>over {{ S.part_warn_min }} min (Data Flow kills at {{ S.part_kill_min }})</small></h3>
+ <ul class="flags">{% for p in n.long_parts %}<li><span class="dot d-{{ 'RED' if p.minutes >= S.part_kill_min else 'AMBER' }}"></span>{{ p.project_id }} {{ p.part }}: <b>{{ p.minutes }} min</b> <span class="muted small">{{ hm(p.first_start) }}–{{ hm(p.last_end) }} · {{ p.batch_ok }} of {{ p.tables }} loaded</span></li>{% endfor %}</ul>{% endif %}
+ </div><div>
+ {% if n.rerun %}<h3>Loaded outside the batch route <small>counted as effective</small></h3>
+ <ul class="flags">{% for i in n.rerun %}<li>{{ i.table_id }} {{ i.table_name }} <span class="muted small">{{ i.project_id }} · {{ (i.last_task_run_id or '')[:42] }}</span></li>{% endfor %}</ul>{% endif %}
+ {% if n.uncounted %}<h3>Not counted <small>outside this night's denominator</small></h3>
+ <ul class="flags">{% for i in n.uncounted %}<li><span class="dot d-GREY"></span>{{ i.table_id }} {{ i.table_name }} <span class="muted small">{{ 'audit rows deleted at 12:00 (checked from the morning capture once live)' if i.item_type == 'NO_AUDIT' else 'not yet onboarded that night' }}</span></li>{% endfor %}</ul>{% endif %}
+ </div></div>
+</div>
+{% endfor %}
+
+<h2>Trends <small>last {{ L.trend_n }} nights · hover a point for the value</small></h2>
+<div class="charts">
+ <div class="card"><h3 style="margin-top:0">Effective load rate, % <small>green ≥ {{ S.green_pct }} · amber ≥ {{ S.red_pct }} · red below</small></h3>{{ L.charts.eff }}</div>
+ <div class="card"><h3 style="margin-top:0">Commit errors per night <small>dashed line = watch limit {{ S.commit_warn }}; all are auto-reloaded</small></h3>{{ L.charts.commit }}</div>
+ <div class="card"><h3 style="margin-top:0">Last load end <small>target {{ S.target_last_end }} · red after {{ S.red_last_end }}</small></h3>{{ L.charts.last }}</div>
+ <div class="card"><h3 style="margin-top:0">01:00 groups end <small>watch after {{ S.late_0100 }}</small></h3>{{ L.charts.e0100 }}</div>
+</div>
+</section>
+
+{# ============================== MERGE LOADS ============================== #}
+<section class="tab" id="merge">
+<h2>Day <small>DWH / BASE MERGE runs of pipeline MERGE_PIPELINE after night D · times local</small></h2>
+<div class="pick" role="tablist">
+{% for g in G.days %}<button class="{{ 'on' if loop.first }}" data-gday="{{ g.key }}"><i class="d-{{ g.status }}"></i>{{ g.label }}</button>{% endfor %}
+</div>
+{% for g in G.days %}
+<div class="gday {{ 'on' if loop.first }}" data-gday="{{ g.key }}">
+ <div class="sum">{{ chip(g.status) }} <b>{{ num(g.loaded) }} of {{ num(g.targets) }} targets loaded ({{ g.pct }} %)</b>
+  <span>{{ g.first_start }}–{{ g.last_end }}</span><span>{{ num(g.minutes) }} MERGE minutes</span>
+  <span>{{ num(g.merged_rows) }} rows merged</span>
+  <span class="muted small">{{ 'final' if g.final else 'in progress' }}{% if g.note %} · {{ g.note }}{% endif %}</span></div>
+ {% if g.empty %}<div class="warnbox"><b>No MERGE run {{ 'was recorded' if g.final else 'yet' }} for this day</b>{{ ': the DWH pipeline did not run or its audit rows are missing.' if g.final else '.' }}</div>{% else %}
+ <div class="grid2"><div>
+  <h3>Not loaded <small>new = loaded every day before (amber) · recurring (incl. new targets) · known = not loaded on any of the last 7 days (grey)</small></h3>
+  <div class="tw"><table><tr><th>Target</th><th>Kind</th><th>Outcome</th><th class="r">Days</th><th>Why</th></tr>
+  {% for r in g.new[:50] %}<tr class="hl"><td>{{ r.target }} <span class="muted small">{{ r.script_ids or '' }}</span></td><td><span class="pill p-a">new</span></td><td>{{ r.outcome_txt }}</td><td class="r">{{ r.streak }}</td><td class="err">{{ r.why_s }}</td></tr>{% endfor %}
+  {% for r in g.recurring[:50] %}<tr><td>{{ r.target }} <span class="muted small">{{ r.script_ids or '' }}</span></td><td><span class="pill p-o">recurring</span></td><td>{{ r.outcome_txt }}</td><td class="r">{{ r.streak }}</td><td class="err">{{ r.why_s }}</td></tr>{% endfor %}
+  </table></div>
+  {% if g.new|length > 50 or g.recurring|length > 50 %}<p class="small muted">showing 50 of each: {{ g.new|length }} new, {{ g.recurring|length }} recurring</p>{% endif %}
+  {% if not g.new and not g.recurring %}<p class="muted small">No target outside the known list was missed.</p>{% endif %}
+  {% if g.chronic %}<details><summary class="small">{{ g.chronic|length }} known not loaded (not on any of the last 7 days)</summary>
+  <div class="tw"><table><tr><th>Target</th><th>Outcome</th><th>Why</th></tr>
+  {% for r in g.chronic %}<tr class="mute"><td>{{ r.target }} <span class="small">{{ r.script_ids or '' }}</span></td><td>{{ r.outcome_txt }}</td><td class="err">{{ r.why_s }}</td></tr>{% endfor %}
+  </table></div></details>{% endif %}
+ </div><div>
+  <h3>Slow MERGEs <small>over 2 × the target's own median (and 10 min over it)</small></h3>
+  {% if g.slow_n >= 10 %}<div class="warnbox"><b>{{ g.slow_n }} slow at once:</b> database contention, not {{ g.slow_n }} separate MERGE problems.</div>{% endif %}
+  {% if g.slow %}<div class="tw"><table><tr><th>Target</th><th class="r">Minutes</th><th class="r">Median</th><th class="r">Rows</th></tr>
+  {% for r in g.slow %}<tr><td>{{ r.target }}</td><td class="r">{{ r.ok_minutes }}</td><td class="r">{{ r.median }}</td><td class="r">{{ num(r.merged_rows) }}</td></tr>{% endfor %}
+  </table></div>{% else %}<p class="muted small">No slow MERGE.</p>{% endif %}
+  <h3>Longest MERGEs</h3>
+  <div class="tw"><table><tr><th>Target</th><th class="r">Minutes</th><th class="r">Rows</th><th>Loaded</th></tr>
+  {% for r in g.top %}<tr class="mute"><td>{{ r.target }}</td><td class="r">{{ r.ok_minutes }}</td><td class="r">{{ num(r.merged_rows) }}</td><td>{{ hm(r.loaded_at_utc, LOCAL_OFFSET) }}</td></tr>{% endfor %}
+  </table></div>
+  <h3>By batch <small>context BATCH_NUMBER: loaded / targets</small></h3>
+  <p class="small">{% for b, c in g.batches %}<span class="pill {{ 'p-g' if c[1] == c[0] else 'p-o' }}">{{ b }}: {{ c[1] }}/{{ c[0] }}</span> {% endfor %}</p>
+ </div></div>{% endif %}
+</div>
+{% endfor %}
+{% if G.days %}
+<h2>Trends <small>last {{ G.trend_n }} days · hover a point for the value</small></h2>
+<div class="charts">
+ <div class="card"><h3 style="margin-top:0">Targets loaded per day</h3>{{ G.charts.loaded }}</div>
+ <div class="card"><h3 style="margin-top:0">MERGE minutes per day <small>sum of the loaded runs</small></h3>{{ G.charts.minutes }}</div>
+ <div class="card"><h3 style="margin-top:0">Last MERGE loaded <small>local</small></h3>{{ G.charts.end }}</div>
+</div>
+{% else %}<p class="muted">No MERGE runs captured yet.</p>
+{% endif %}
+</section>
+{# ============================== INDEX + STATS ============================== #}
+<section class="tab" id="dwhm">
+<h2>Today <small>day {{ M.last }} · job times in local time · duration vs the median of the last 7 runs</small></h2>
+<div class="jobs">{% for j in M.job_tiles %}<div class="job bl-{{ j.status }}"><b>{{ j.label }}</b>
+ {{ chip(j.status) }} {{ j.start }}<br>{{ j.dur }} <span class="muted small">median {{ j.median }}</span><br><span class="muted small">next {{ j.next_txt }}</span></div>{% endfor %}</div>
+<p class="small muted">Open findings (last 24 h): CRIT {{ M.sev.CRIT or 0 }} · ERROR {{ M.sev.ERROR or 0 }} · WARN {{ M.sev.WARN or 0 }}.
+A slow maintenance job usually means a busy database: check the database load for the same window before calling the job slow.</p>
+
+<div class="grid2"><div>
+ <h2>Statistics <small>tables gathered per day; red bar = a gather failed</small></h2>
+ <div class="card">{{ M.stats_chart }}</div>
+ <div class="tw"><table><tr><th>Day</th><th class="r">Gathered</th><th class="r">Skipped</th><th class="r">Failed</th><th class="r">Minutes</th><th class="r">GB</th><th>Priority split</th></tr>
+ {% for s in M.stats %}<tr><td>{{ s.label }}</td><td class="r">{{ s.gathered }}</td><td class="r">{{ s.skipped }}</td>
+  <td class="r">{% if s.failed %}<span class="pill p-r">{{ s.failed }}</span>{% else %}0{% endif %}</td><td class="r">{{ s.minutes }}</td><td class="r">{{ s.gb }}</td>
+  <td class="small">{% for k, v in s.pclass|dictsort %}{{ k }} {{ v }}{{ ' · ' if not loop.last }}{% endfor %}</td></tr>{% endfor %}
+ </table></div>
+ {% if M.skipped_3 %}<div class="warnbox">Skipped 3 days running: {% for o, t in M.skipped_3 %}{{ o }}.{{ t }}{{ ', ' if not loop.last }}{% endfor %}</div>{% endif %}
+</div><div>
+ <h2>Freshness <small>registered targets, daily snapshot</small></h2>
+ <ul class="flags">
+  <li><span class="dot d-{{ 'AMBER' if M.snap.never_analysed else 'GREEN' }}"></span>never analysed: <b>{{ M.snap.never_analysed }}</b> <span class="muted small">gathered first (P1)</span></li>
+  <li><span class="dot d-{{ 'AMBER' if M.snap.drift_over_10pct else 'GREEN' }}"></span>net row drift over 10 %: <b>{{ M.snap.drift_over_10pct }}</b> <span class="muted small">(P2)</span></li>
+  <li><span class="dot d-{{ 'AMBER' if M.snap.old_with_dml else 'GREEN' }}"></span>analysed over 30 days ago, with changes: <b>{{ M.snap.old_with_dml }}</b> <span class="muted small">(P4)</span></li>
+ </ul>
+ <h2>Coverage</h2>
+ <ul class="flags">
+  <li><span class="dot d-GREEN"></span>registered: <b>{{ M.snap.distinct_tables }}</b> tables, {{ M.snap.active_indexes }} registered indexes</li>
+  <li><span class="dot d-{{ 'AMBER' if M.snap.unreg_not_parked else 'GREEN' }}"></span>unregistered DWH targets: <b>{{ M.snap.unreg_not_parked }}</b> <span class="muted small">plus {{ M.snap.unreg_all - M.snap.unreg_not_parked }} parked (their source is parked)</span></li>
+ </ul>
+ <h2>Loads <small>NIGHT_SLOW on {{ M.last }}</small></h2>
+ {% if M.slow|length >= 10 %}<div class="warnbox"><b>{{ M.slow|length }} slow at once:</b> database contention, not {{ M.slow|length }} separate table problems.</div>{% endif %}
+ {% if M.dwh_day %}<p class="small muted">That night: {{ num(M.dwh_day.ok_minutes) }} DWH minutes, {{ M.dwh_day.loaded }} of {{ M.dwh_day.targets }} targets loaded.</p>{% endif %}
+ {% if M.slow %}<div class="tw"><table><tr><th>Target</th><th class="r">Last night</th><th class="r">Median</th></tr>
+ {% for s in M.slow[:10] %}<tr><td>{{ s.object_name }}</td><td class="r">{{ s.last_min }} min</td><td class="r">{{ s.median_min }} min</td></tr>{% endfor %}
+ </table></div>{% if M.slow|length > 10 %}<p class="small muted">and {{ M.slow|length - 10 }} more</p>{% endif %}{% else %}<p class="muted">No slow nights.</p>{% endif %}
+</div></div>
+
+<h2>Indexes + plans <small>{{ M.last }} · new = first day seen (amber) · recurring = seen before · known = a listed false positive (grey)</small></h2>
+<p class="small">new {{ M.kinds.new or 0 }} · recurring {{ M.kinds.recurring or 0 }} · known {{ M.kinds.known or 0 }}.
+<span class="muted">PLAN_LOST_IDX comes from a serial EXPLAIN in the afternoon, not from the night's real plan. ACTUAL_LOST_IDX needs an AWR capture: no capture means "not observed", not OK.</span></p>
+<div class="tw"><table><tr><th>Severity</th><th>Code</th><th>Script</th><th>Target</th><th>Kind</th><th>Since</th></tr>
+{% for p in M.findings %}<tr class="{{ 'mute' if p.kind == 'known' else '' }}"><td>{{ p.severity }}</td><td>{{ p.code }}</td><td>{{ p.script_id or '' }}</td><td>{{ p.object_name }}</td>
+ <td><span class="pill {{ 'p-a' if p.kind == 'new' else 'p-k' if p.kind == 'known' else 'p-o' }}">{{ p.kind }}</span></td><td>{{ p.since }}</td></tr>{% endfor %}
+</table></div>
+
+<h2>Bodies <small>changed scripts not yet accepted: {{ M.backlog|length }} · older than 14 days: {{ M.backlog_old }} (held on purpose: amber, not red)</small></h2>
+<div class="tw"><table><tr><th class="r">Script</th><th>Target</th><th>Owner</th><th class="r">Age</th><th>Note</th></tr>
+{% for b in M.backlog[:15] %}<tr><td class="r">{{ b.script_id }}</td><td>{{ b.target_table }}</td><td>{{ b.owner }}</td><td class="r">{{ b.age_days }} d</td><td class="small muted">{{ b.note or '' }}</td></tr>{% endfor %}
+</table></div>{% if M.backlog|length > 15 %}<p class="small muted">and {{ M.backlog|length - 15 }} more</p>{% endif %}
+
+<h2>Weekly / monthly reports <small>information only</small></h2>
+<div class="info">Automatic Indexing is disabled on purpose; its weekly lines are information, never a red tile.</div>
+<div class="tw"><table><tr><th>Report</th><th>Code</th><th class="r">Lines</th><th>Run</th><th>Example</th></tr>
+{% for r in M.report %}<tr class="mute"><td>{{ r.check }}</td><td>{{ r.code }}</td><td class="r">{{ r.n }}</td><td>{{ r.when }}</td><td class="small">{{ r.detail }}</td></tr>{% endfor %}
+</table></div>
+</section>
+
+{# ============================== DATA SOURCES ============================== #}
+{% macro arr() %}<div class="ar"><svg viewBox="0 0 26 14" aria-hidden="true"><path d="M1 7h20M15 2l6 5-6 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></div>{% endmacro %}
+{% macro px(h) %}{{ '%.1f'|format(150 + ((h - 22) % 24) / 24 * 1030) }}{% endmacro %}
+<section class="tab" id="arch">
+<h2>Where the figures come from <small>source tables → capture jobs → dashboard store → this page</small></h2>
+<div class="info">The page reads only the <b>ADMIN.EDPMON_*</b> store: its database user <b>EDPMON_RO</b> can only SELECT from it
+ (role EDPMON_READ). The ADMIN capture jobs (package <b>ADMIN.PKG_EDPMON</b>) copy what the page needs from the ETLUSER tables and the
+ dictionary into the store; the index + stats findings are store views over ADMIN.DWHM_LOG, read live. Why a copy: the short-retention audit rows
+ are deleted at 12:00; a view over the ETLUSER tables cannot be granted to the page's user; and <b>ETLUSER.EDP_JOB_AUDIT</b> has
+ no index on START_TIME, so each night read is a full scan, done once per capture.</div>
+<div class="tw"><div class="arch">
+ <div class="zone" style="grid-column:span 5">PROD ADW: inside the database</div><div></div>
+ <div class="zone">Delivery: VM 2 and OCI</div>
+ <div class="ah">1 · Source, written by the platform</div><div></div><div class="ah">2 · Capture, ADMIN scheduler jobs</div><div></div>
+ <div class="ah">3 · Store, ADMIN.EDPMON_*</div><div></div><div class="ah">4 · Page</div>
+
+ <div class="dl">
+  <div class="ab"><b>VM 2</b> edp-vm-2
+   <div class="w">timer <b>edpmon-render</b> at :03 :18 :33 :48 runs <code>edpmon_render.py --db</code>as EDPMON_RO (SELECT only) and writes one self-contained HTML file</div></div>
+  <div class="dn">↓</div>
+  <div class="ab"><b>nginx</b>, port 8443 on VM 2<div class="w">sign-in user edpstatus; open to the gateway subnet only</div></div>
+  <div class="dn">↓ HTTPS</div>
+  <div class="ab"><b>API Gateway</b> edp-gateway-prd<div class="w">deployment edp-status-prd, path /edp-status/</div></div>
+  <div class="dn">↓</div>
+  <div class="ab"><b>Office browser</b><div class="w">this page; it shows a warning when it is more than 45 min old</div></div>
+  <div class="dn">&nbsp;</div>
+  <div class="ab" style="border-style:dashed"><b>VM 1</b> edp-vm-1<div class="w">same install, timer off: cold copy for failover</div></div>
+ </div>
+
+ <div class="ab x-l"><span class="tag">Nightly loads</span>
+  <code>ETLUSER.EDP_JOB_AUDIT</code><code>ETLUSER.EDP_JOB_REGISTRY</code><code>ETLUSER.EDP_BATCH_GROUP_CFG</code>
+  <div class="w">one audit row per table step, written by EdpSpark ingestion on Data Flow: batch runner, automatic reloads (AUTOBF), reruns</div></div>
+ <div class="x-l">{{ arr() }}</div>
+ <div class="ab x-l"><b>EDPMON_CAPTURE</b> every 15 min
+  <div class="w"><code>capture_night</code>night D re-captured from 23:50, frozen at 11:45<code>capture</code>RUNNING steps older than 3 h</div></div>
+ <div class="x-l">{{ arr() }}</div>
+ <div class="ab x-l"><code>EDPMON_NIGHT</code><code>EDPMON_NIGHT_GROUP · _PART · _ITEM</code><code>EDPMON_BLOCKING_NOW</code>
+  <div class="w">shown in: Overview nightly tiles and Now, Loads tab</div></div>
+ <div class="x-l">{{ arr() }}</div>
+
+ <div class="ab x-m"><span class="tag">MERGE loads</span>
+  <code>ETLUSER.EDP_MERGE_AUDIT</code><code>ETLUSER.EDP_MERGE_REGISTRY</code>
+  <div class="w">one row per MERGE run of pipeline MERGE_PIPELINE; the registered targets and their scripts</div></div>
+ <div class="x-m">{{ arr() }}</div>
+ <div class="ab x-m"><b>EDPMON_CAPTURE</b> every 15 min
+  <div class="w"><code>refresh_dwh_targets</code><code>refresh_dwh_days</code>UTC days D−1 and D, kept once final (10:15 UTC)</div></div>
+ <div class="x-m">{{ arr() }}</div>
+ <div class="ab x-m"><code>EDPMON_DWH_TARGET_DAY</code><code>EDPMON_DWH_DAY</code>
+  <div class="w">shown in: Overview MERGE tiles, MERGE loads tab, DWH / BASE day on the Loads tab</div></div>
+ <div class="x-m">{{ arr() }}</div>
+
+ <div class="ab x-d"><span class="tag">Index + stats</span>
+  <code>ADMIN.DWHM_LOG · DWHM_TARGET · DWHM_INDEX</code><code>DBA_SCHEDULER_JOB_RUN_DETAILS · _JOBS</code><code>DBA_TAB_STATISTICS · _MODIFICATIONS</code>
+  <div class="w">written by the ADMIN DWHM_* maintenance jobs (11:00–20:30) and the database dictionary</div></div>
+ <div class="x-d">{{ arr() }}</div>
+ <div class="ab x-d"><b>EDPMON_CAPTURE</b> every 15 min: <code>capture_dwhm_jobs</code>
+  <b>EDPMON_DWHM_DAILY</b> 20:00 UTC: <code>dwhm_daily</code>
+  <div class="w">findings, statistics and bodies are views over DWHM_LOG: read live, no copy</div></div>
+ <div class="x-d">{{ arr() }}</div>
+ <div class="ab x-d"><code>EDPMON_DWHM_JOBRUN · _JOBS</code><code>EDPMON_DWHM_DAY · _UNREG</code><code>views EDPMON_DWHM_*_V</code>
+  <div class="w">shown in: Overview maintenance tiles, Index + stats tab</div></div>
+ <div class="x-d">{{ arr() }}</div>
+
+ <div class="ab x-c"><span class="tag">Settings + run log</span>
+  <div class="w">thresholds, error patterns and known false positives: seeded by the release scripts, tuned by updating a row; each capture logs its own run</div></div>
+ <div class="x-c">{{ arr() }}</div>
+ <div class="ab x-c"><b>every capture</b><div class="w">writes start, end, seconds and any error</div></div>
+ <div class="x-c">{{ arr() }}</div>
+ <div class="ab x-c"><code>EDPMON_SETTING · _ERROR_TYPE</code><code>EDPMON_DWHM_KNOWN_FP</code><code>EDPMON_CAPTURE_LOG</code>
+  <div class="w">used by the capture: limits, error types, known false positives; read by the page: status limits, page header, failed-capture banner</div></div>
+ <div class="x-c">{{ arr() }}</div>
+</div></div>
+
+<h2>A day on the clock <small>local time, night D · when each part of the page becomes final</small></h2>
+<div class="tw"><svg class="tl" viewBox="0 0 1200 236" role="img" aria-label="Timeline of loads, MERGE runs, maintenance jobs and captures over one day">
+ {% for i in range(13) %}{% set h = 22 + 2 * i %}<line class="g" x1="{{ px(h) if i < 12 else 1180 }}" x2="{{ px(h) if i < 12 else 1180 }}" y1="28" y2="214"/>
+ <text class="ax" x="{{ px(h) if i < 12 else 1180 }}" y="20" text-anchor="middle">{{ '%02d:00'|format(h % 24) }}</text>{% endfor %}
+ <text class="ln" x="8" y="52">Ingestion</text>
+ {# target end from the settings; a missing or odd value must not break the page: parsed H:MI, kept within 00:00-09:30 #}
+ {% set te = (S.target_last_end or '05:30')|string if S.target_last_end is defined else '05:30' %}
+ {% set tp = te.split(':') %}
+ {% set te_h = (tp[0]|int(-1) + tp[1]|int(-1) / 60) if tp|length == 2 and 0 <= tp[0]|int(-1) < 24 and 0 <= tp[1]|int(-1) < 60 else 5.5 %}
+ {% set te_h = [[te_h, 0]|max, 9.5]|min %}
+ <rect x="{{ px(23.833) }}" y="40" width="{{ '%.1f'|format(px(te_h)|float - px(23.833)|float) }}" height="16" rx="3" style="fill:#2563eb"/>
+ <text x="{{ '%.1f'|format(px(te_h)|float + 8) }}" y="52">batch groups from 00:00 · target end {{ te }} · steps started 23:50–14:00 count for night D</text>
+ <text class="ln" x="8" y="87">Night D in store</text>
+ <rect x="{{ px(23.833) }}" y="75" width="{{ '%.1f'|format(px(11.75)|float - px(23.833)|float) }}" height="16" rx="3" style="fill:#2563eb;opacity:.25"/>
+ <text x="{{ '%.1f'|format(px(23.833)|float + 8) }}" y="87">provisional, re-captured every 15 min</text>
+ <line class="tk" x1="{{ px(7) }}" x2="{{ px(7) }}" y1="72" y2="94"/><text x="{{ '%.1f'|format(px(7)|float + 5) }}" y="87">07:00 morning figures kept</text>
+ <line x1="{{ px(12) }}" x2="{{ px(12) }}" y1="72" y2="94" style="stroke:#dc2626;stroke-width:2"/>
+ <text x="{{ '%.1f'|format(px(12)|float + 8) }}" y="87">FINAL at 11:45, before the short-retention audit rows are deleted at 12:00</text>
+ <text class="ln" x="8" y="122">MERGE (DWH / BASE)</text>
+ <rect x="{{ px(4) }}" y="110" width="{{ '%.1f'|format(px(9)|float - px(4)|float) }}" height="16" rx="3" style="fill:#0d9488"/>
+ <text x="{{ '%.1f'|format(px(4)|float + 8) }}" y="122" style="fill:#fff">runs 04:00 – about 09:00</text>
+ <line class="tk" x1="{{ px(11.25) }}" x2="{{ px(11.25) }}" y1="107" y2="129"/><text x="{{ '%.1f'|format(px(11.25)|float + 6) }}" y="122">day final 11:15 (10:15 UTC)</text>
+ <text class="ln" x="8" y="157">Index + stats</text>
+ <rect x="{{ px(11) }}" y="145" width="{{ '%.1f'|format(px(20.5)|float - px(11)|float) }}" height="16" rx="3" style="fill:#1f2937"/>
+ <text x="{{ '%.1f'|format(px(11)|float + 8) }}" y="157" style="fill:#fff">daily check 11:00 · statistics 11:30 · plan check 19:30</text>
+ <line class="tk" x1="{{ px(21) }}" x2="{{ px(21) }}" y1="142" y2="164"/><text x="{{ '%.1f'|format(px(21)|float - 5) }}" y="139" text-anchor="end">snapshot EDPMON_DWHM_DAILY 21:00 (20:00 UTC)</text>
+ <text class="ln" x="8" y="190">Capture → page</text>
+ {% for i in range(96) %}<line class="tk" x1="{{ px(22 + i / 4) }}" x2="{{ px(22 + i / 4) }}" y1="{{ 180 if i % 4 else 176 }}" y2="192"/>{% endfor %}
+ <text class="ax" x="150" y="210">capture every 15 min (:00 :15 :30 :45), page rendered 3 min later: a change in a source shows here within about 18 min</text>
+</svg></div>
+
+<h2>Section by section</h2>
+<div class="tw"><table>
+ <tr><th>Page section</th><th>Store (ADMIN)</th><th>Source</th><th>Refreshed</th></tr>
+ <tr><td>Overview: nightly load tiles · Loads tab</td><td>EDPMON_NIGHT, EDPMON_NIGHT_GROUP, EDPMON_NIGHT_PART, EDPMON_NIGHT_ITEM</td>
+  <td>ETLUSER.EDP_JOB_AUDIT steps of night D, for the active tables (EDP_JOB_REGISTRY) of the BATCH groups (EDP_BATCH_GROUP_CFG); failed steps typed by the EDPMON_ERROR_TYPE patterns</td><td>every 15 min from 23:50; final at 11:45</td></tr>
+ <tr><td>Overview: Now, blocking rows</td><td>EDPMON_BLOCKING_NOW</td><td>ETLUSER.EDP_JOB_AUDIT rows RUNNING for more than 3 h, any route</td><td>every 15 min</td></tr>
+ <tr><td>Overview: MERGE tiles · MERGE loads tab</td><td>EDPMON_DWH_TARGET_DAY</td><td>ETLUSER.EDP_MERGE_AUDIT per target, targets from EDP_MERGE_REGISTRY</td><td>every 15 min; final at 11:15</td></tr>
+ <tr><td>Loads tab: DWH / BASE day · Index + stats: that night's DWH minutes</td><td>EDPMON_DWH_DAY</td><td>ETLUSER.EDP_MERGE_AUDIT per UTC day</td><td>every 15 min; final at 11:15</td></tr>
+ <tr><td>Index + stats: job tiles</td><td>EDPMON_DWHM_JOBRUN, EDPMON_DWHM_JOBS</td><td>DBA_SCHEDULER_JOB_RUN_DETAILS, DBA_SCHEDULER_JOBS (ADMIN.DWHM_* jobs)</td><td>every 15 min</td></tr>
+ <tr><td>Index + stats: findings, statistics, slow loads, bodies, reports</td><td>views EDPMON_DWHM_*_V</td><td>ADMIN.DWHM_LOG, DWHM_TARGET, DWHM_OPEN_V; known false positives EDPMON_DWHM_KNOWN_FP</td><td>live at each render</td></tr>
+ <tr><td>Index + stats: freshness, coverage</td><td>EDPMON_DWHM_DAY, EDPMON_DWHM_UNREG</td><td>DBA_TAB_STATISTICS, DBA_TAB_MODIFICATIONS, ADMIN.DWHM_TARGET, DWHM_INDEX, DWHM_UNREGISTERED_V, ETLUSER.EDP_MERGE_REGISTRY</td><td>daily 21:00 (20:00 UTC)</td></tr>
+ <tr><td>Header, banners, status limits</td><td>EDPMON_CAPTURE_LOG, EDPMON_SETTING</td><td>the capture's own run log; settings seeded by the release scripts</td><td>each capture</td></tr>
+</table></div>
+<p class="small muted">Last captures: loads {{ hm(loads_at) }}, maintenance {{ hm(dwhm_at) }}.</p>
+</section>
+
+{# ============================== BATCHRUNNER (static docs) ============================== #}
+{% include "batchrunner.html.j2" %}
+
+{# ============================== DEFINITIONS ============================== #}
+<section class="tab" id="defs">
+<h2>Loads</h2>
+<dl class="defs">
+ <dt>Night</dt><dd>The local date D. A step belongs to night D when it started between D 00:00 − 10 min and D 14:00.</dd>
+ <dt>Expected</dt><dd>Active ingestion tables of the batch-route groups (ONEOFF_ groups excluded), stored per night at capture. Tables whose audit rows are deleted at 12:00 (short-retention) and tables not yet onboarded that night are not counted.</dd>
+ <dt>Batch</dt><dd>Expected tables with a successful step in their group's batch run.</dd>
+ <dt>Effective (headline)</dt><dd>Expected tables with any successful step that night: batch, automatic reload or rerun.</dd>
+ <dt>Caught and resolved</dt><dd>The batch step failed and the automatic reload (AUTOBF) succeeded the same night. Not a failure.</dd>
+ <dt>Missed</dt><dd>No successful step that night. The reason comes from the last failed step, or "not started".</dd>
+ <dt>Blocking</dt><dd>A step RUNNING for more than 3 hours, on any route. The framework will not start that table again until it ends.</dd>
+ <dt>Last load end</dt><dd>The end of the last batch step. Target {{ S.target_last_end }}.</dd>
+ <dt>Status</dt><dd><span class="chip s-GREEN">On track</span> effective ≥ {{ S.green_pct }} % and no blocking row.
+  <span class="chip s-AMBER">Watch</span> {{ S.red_pct }}–{{ S.green_pct }} %, a blocking row, or a batch part over {{ S.part_warn_min }} min.
+  <span class="chip s-RED">Action</span> below {{ S.red_pct }} %, a group with no load, or the last load after {{ S.red_last_end }}.</dd>
+ <dt>Watch flags</dt><dd>01:00 groups ending after {{ S.late_0100 }}; more than {{ S.commit_warn }} commit errors; a table missed a second night running (longer known streaks are grey); a batch part over {{ S.part_warn_min }} min.</dd>
+ <dt>DWH / BASE day</dt><dd>The UTC day of the DWH runs after night D; final after 10:15 UTC (11:15 local). A target counts as loaded with any SUCCESS status, also when it loads late after error rows.</dd>
+</dl>
+<h2>DWH / BASE MERGE loads</h2>
+<dl class="defs">
+ <dt>Day</dt><dd>The UTC day of the MERGE runs: the day after local night D carries the same date. Runs start 04:00 local; the pipeline stops launching at its maximum duration (about 09:00 local). Final after 11:15 local.</dd>
+ <dt>Loaded</dt><dd>The target has a SUCCESS run that day (also when it loads late after error rows).</dd>
+ <dt>New / recurring / known</dt><dd>A target that is not loaded is new when it loaded on every earlier day of the last 7, known when it loaded on none of them, recurring otherwise. Only new ones colour the day.</dd>
+ <dt>Status</dt><dd><span class="chip s-RED">Action</span> 10 or more new, or under 90 % of targets loaded.
+  <span class="chip s-AMBER">Watch</span> 1 to 9 new, or 10 or more slow MERGEs at once (contention).
+  <span class="chip s-GREEN">On track</span> otherwise. <span class="chip s-GREY">No data</span> the day is still running.</dd>
+ <dt>Slow</dt><dd>A loaded MERGE that took more than twice its own median of the 14 days before (at least 5 runs) and at least 10 minutes more than it.</dd>
+</dl>
+
+<h2>Index + statistics maintenance</h2>
+<dl class="defs">
+ <dt>Day</dt><dd>All maintenance jobs run 11:00–20:30 local, so a day is one calendar day.</dd>
+ <dt>Jobs due</dt><dd>Daily check 11:00, statistics 11:30, plan check 19:30; weekly report on Monday 12:00; monthly report on the first Saturday 12:00. A job counts as missing 30 min after it is due.</dd>
+ <dt>Status</dt><dd><span class="chip s-RED">Action</span> a CRIT finding, or a job missing or failed.
+  <span class="chip s-AMBER">Watch</span> a job over 2 × the median of its last 7 runs (and at least 10 min over it), a failed gather, or a new finding.
+  <span class="chip s-GREEN">On track</span> otherwise. <span class="chip s-GREY">No data</span> no job history for that day.</dd>
+ <dt>New / recurring / known</dt><dd>A finding (code + script + target) is new on the first day it appears, recurring after that, and known when it is on the list of false positives.</dd>
+ <dt>Bodies waiting</dt><dd>A state, not a count of events: scripts whose current text has not been accepted since it changed.</dd>
+</dl>
+<h2>Known limits (v1)</h2>
+<ul>
+ <li>No Data Flow queue time, executors or cost; the group still on the per-table route is not shown.</li>
+ <li>Nights before the dashboard went live are back-filled: their expected set is today's, and the two short-retention tables have no audit rows after 12:00.</li>
+</ul>
+</section>
+</main>
+<script>
+(function(){
+  function show(sel, attr, val){document.querySelectorAll(sel).forEach(function(e){e.classList.toggle('on', e.getAttribute(attr)===val);});}
+  document.querySelectorAll('nav button').forEach(function(b){b.addEventListener('click',function(){
+    show('nav button','data-tab',b.dataset.tab);
+    document.querySelectorAll('section.tab').forEach(function(s){s.classList.toggle('on', s.id===b.dataset.tab);});
+    try{localStorage.setItem('edpstatus.tab', b.dataset.tab);}catch(e){}
+  });});
+  document.querySelectorAll('.pick button[data-night]').forEach(function(b){b.addEventListener('click',function(){
+    show('.pick button[data-night]','data-night',b.dataset.night); show('.night','data-night',b.dataset.night);
+  });});
+  document.querySelectorAll('.pick button[data-gday]').forEach(function(b){b.addEventListener('click',function(){
+    show('.pick button[data-gday]','data-gday',b.dataset.gday); show('.gday','data-gday',b.dataset.gday);
+  });});
+  try{var t=localStorage.getItem('edpstatus.tab'); if(t){var b=document.querySelector('nav button[data-tab="'+t+'"]'); if(b) b.click();}}catch(e){}
+  var r=+document.body.dataset.rendered;
+  function stale(){document.getElementById('stale').style.display=(Date.now()-r>45*60*1000)?'block':'none';}
+  stale(); setInterval(stale,60000);
+})();
+</script>
+</body>
+</html>

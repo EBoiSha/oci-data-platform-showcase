@@ -1,0 +1,5 @@
+# Direct dependency. Install only together with the official constraints file:
+#   pip install -r requirements.txt \
+#     --constraint https://raw.githubusercontent.com/apache/airflow/constraints-3.3.2/constraints-3.11.txt
+# requirements.lock is the full set frozen from the VM (pip freeze).
+apache-airflow[postgres,fab,oracle,common-sql,standard]==3.3.2

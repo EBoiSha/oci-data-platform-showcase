@@ -1,0 +1,23 @@
+{
+  "_comment": "Old address of the dbt docs: nginx answers /dbt-docs/ with 301 to /airflow/dbt-docs/, where the docs open with the Airflow sign-in.",
+  "displayName": "dbt-docs-prd",
+  "pathPrefix": "/dbt-docs",
+  "freeformTags": {"env": "prod", "purpose": "dbt-docs"},
+  "specification": {
+    "loggingPolicies": {"executionLog": {"logLevel": "INFO"}},
+    "routes": [
+      {
+        "path": "/",
+        "methods": ["GET"],
+        "backend": {
+          "type": "HTTP_BACKEND",
+          "url": "https://10.0.0.14/dbt-docs/",
+          "connectTimeoutInSeconds": 10,
+          "readTimeoutInSeconds": 60,
+          "sendTimeoutInSeconds": 10,
+          "isSslVerifyDisabled": false
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "_comment": "Airflow UI on the private production gateway. Backend = nginx on VM 1, HTTPS 443, certificate checked against the internal CA bundles. After a failover the backend becomes VM 2, whose CA is already trusted. Addresses are placeholders.",
+  "displayName": "airflow-prd",
+  "pathPrefix": "/airflow",
+  "freeformTags": {"env": "prod", "purpose": "airflow-ui"},
+  "specification": {
+    "loggingPolicies": {"executionLog": {"logLevel": "INFO"}},
+    "routes": [
+      {
+        "path": "/",
+        "methods": ["ANY"],
+        "backend": {
+          "type": "HTTP_BACKEND",
+          "url": "https://10.0.0.14/airflow/",
+          "connectTimeoutInSeconds": 10,
+          "readTimeoutInSeconds": 300,
+          "sendTimeoutInSeconds": 60,
+          "isSslVerifyDisabled": false
+        }
+      },
+      {
+        "path": "/{path*}",
+        "methods": ["ANY"],
+        "backend": {
+          "type": "HTTP_BACKEND",
+          "url": "https://10.0.0.14/airflow/${request.path[path]}",
+          "connectTimeoutInSeconds": 10,
+          "readTimeoutInSeconds": 300,
+          "sendTimeoutInSeconds": 60,
+          "isSslVerifyDisabled": false
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "_comment": "Copy to vmbf_config.json next to vm_reload.py on the VM. No secrets here: only paths to files and secret OCIDs.",
+  "adw": {
+    "dsn": "edpprod_tp",
+    "user": "ETLUSER",
+    "password_file": "/etc/edp/etl_owner.pw",
+    "config_dir": "/opt/dbt/wallet",
+    "wallet_password_file": "/etc/edp/wallet.pw"
+  },
+  "audit_owner": "ETLUSER",
+  "scratch_bucket": "edp-dbt-airflow-prd",
+  "scratch_prefix": "vm_reload/",
+  "work_dir": "/var/tmp/vmbf",
+  "run_dir": "/tmp",
+  "source_runner": {
+    "_comment": "Runs vm_extract.py as the user that owns the source logins (the real-time pipeline's airflow user).",
+    "prefix": ["sudo", "-u", "airflow", "-H", "bash", "-c"],
+    "python": "/opt/realtime/.venv/bin/python",
+    "shell_template": "set -a; . /opt/realtime/client.env; set +a; cd /tmp; {python} {args}"
+  },
+  "sources": {
+    "_comment": "Key = LOCATION of the source row in EDP_JOB_REGISTRY.",
+    "core-standby.acme.example": {"login": "realtime_env", "env_file": "/opt/realtime/.env", "expect_db": "CORE"},
+    "_example_vault_login": {"login": "vault", "dsn": "10.0.0.11:1521/ERPDB", "user": "EDPUSER",
+                             "secret": "<OCID of the vault secret>", "expect_db": "ERPDB"},
+    "_comment_mssql": "SQL Server sources (key = LOCATION = database). env file (KEY=VALUE, readable by the source runner's user, mode 640): <prefix>USER, <prefix>PASSWORD, optional <prefix>HOST/PORT/DATABASE (default: HOST and LOCATION of the source context row). python-tds is imported from the venv or from vendor/ next to the tool.",
+    "callcenter_db": {"login": "mssql_env", "env_file": "/etc/edp/mssql/callcenter_db.env", "env_prefix": "MSSQL_", "expect_db": "callcenter_db"},
+    "CRM_DB": {"login": "mssql_env", "env_file": "/etc/edp/mssql/crm_db.env", "env_prefix": "MSSQL_", "expect_db": "CRM_DB"}
+  }
+}

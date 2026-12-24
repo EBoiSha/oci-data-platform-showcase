@@ -1,0 +1,93 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(**/*.key)",
+      "Read(**/*.pem)",
+      "Read(**/*.p12)",
+      "Read(**/*.pfx)",
+      "Read(**/*.jks)",
+      "Read(**/*.sso)",
+      "Read(**/creds/**)",
+      "Read(**/creds*.txt)",
+      "Read(**/creds*.csv)",
+      "Read(**/*.creds)",
+      "Read(**/*_creds.txt)",
+      "Read(**/*credentials*.txt)",
+      "Read(**/*.env)",
+      "Read(**/*passwords*.txt)",
+      "Read(**/*secrets*.sh)",
+      "Read(**/wallet*.zip)",
+      "Read(**/connections.json)",
+      "Read(**/profiles.yml)",
+      "Read(.claude/.credentials.json)",
+      "Bash(git push origin main*)",
+      "Bash(git push origin master*)",
+      "Bash(git push origin HEAD:main*)",
+      "Bash(git push * --all*)",
+      "Bash(git push * --mirror*)"
+    ]
+  },
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -I -S \"$CLAUDE_PROJECT_DIR/.claude/hooks/scope_card.py\"",
+            "timeout": 30,
+            "statusMessage": "Scope card"
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "matcher": "compact|resume",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -I -S \"$CLAUDE_PROJECT_DIR/.claude/hooks/scope_card.py\"",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Read|Edit|Write|NotebookEdit|Grep|Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -I -S \"$CLAUDE_PROJECT_DIR/.claude/hooks/edp_guard.py\"",
+            "timeout": 60,
+            "statusMessage": "EDP guard: credentials / git push / package scope"
+          }
+        ]
+      },
+      {
+        "matcher": "mcp__oracle-sqlcl__connect|mcp__oracle-sqlcl__sqlcl_run",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -I -S \"$CLAUDE_PROJECT_DIR/.claude/hooks/edp_guard.py\"",
+            "timeout": 60,
+            "onFailure": "block",
+            "statusMessage": "EDP guard: protected-DB writes"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "mcp__oracle-sqlcl__sqlcl_run",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -I -S \"$CLAUDE_PROJECT_DIR/.claude/hooks/edp_guard.py\"",
+            "timeout": 60
+          }
+        ]
+      }
+    ]
+  }
+}

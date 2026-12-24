@@ -1,0 +1,27 @@
+# /etc/systemd/system/edpmon-render.service: renders the EDP status page once from ADMIN.EDPMON_* as EDPMON_RO.
+# Started by edpmon-render.timer; by hand: sudo systemctl start edpmon-render.service
+[Unit]
+Description=EDP status page: render from the dashboard store (read-only user EDPMON_RO)
+Wants=network-online.target
+After=network-online.target
+ConditionPathExists=/opt/edpmon/.env
+
+[Service]
+Type=oneshot
+User=edpmon
+Group=edpmon
+EnvironmentFile=/opt/edpmon/.env
+WorkingDirectory=/opt/edpmon/app
+ExecStart=/opt/edpmon/.venv/bin/python /opt/edpmon/app/edpmon_render.py --db --out /usr/share/nginx/edp-status/index.html
+TimeoutStartSec=120
+UMask=0022
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+ReadWritePaths=/usr/share/nginx/edp-status
+Environment=PYTHONDONTWRITEBYTECODE=1

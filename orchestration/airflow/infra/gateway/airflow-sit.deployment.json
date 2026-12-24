@@ -1,0 +1,32 @@
+{
+  "_comment": "Airflow UI on the private test gateway. Backend = nginx on the VM, HTTPS 443, certificate checked against the internal CA bundle. Addresses are placeholders.",
+  "displayName": "airflow-sit",
+  "pathPrefix": "/airflow",
+  "freeformTags": {"purpose": "airflow-ui", "env": "sit"},
+  "specification": {
+    "routes": [
+      {
+        "path": "/",
+        "methods": ["ANY"],
+        "backend": {
+          "type": "HTTP_BACKEND",
+          "url": "https://10.0.0.16/airflow/",
+          "connectTimeoutInSeconds": 10,
+          "readTimeoutInSeconds": 300,
+          "sendTimeoutInSeconds": 60
+        }
+      },
+      {
+        "path": "/{path*}",
+        "methods": ["ANY"],
+        "backend": {
+          "type": "HTTP_BACKEND",
+          "url": "https://10.0.0.16/airflow/${request.path[path]}",
+          "connectTimeoutInSeconds": 10,
+          "readTimeoutInSeconds": 300,
+          "sendTimeoutInSeconds": 60
+        }
+      }
+    ]
+  }
+}

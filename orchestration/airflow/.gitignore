@@ -1,0 +1,42 @@
+# Airflow runtime output (lives on the VM under /opt/airflow, never in git)
+logs/
+*.log
+airflow.cfg
+webserver_config.py
+simple_auth_manager_passwords.json*
+airflow.db
+
+# Rendered from the .html source beside them
+docs/*.pdf
+# The PDFs that explain what a DAG is and why it exists are committed: docs/dags/*.pdf
+
+# Settings and secrets: excluded by pattern, wherever they sit
+.env
+*.env
+infra/airflow.env
+sysconfig-airflow
+*.zip
+*.key
+*.pub
+id_rsa*
+id_ed25519*
+*.pem
+*.ppk
+*.p12
+*.jks
+cwallet*
+ewallet*
+wallet/
+oci_keys*
+.oci/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Markdown: only README.md and runbooks (docs/*_Runbook.md) belong in the repository.
+# Handovers, plans, change notes and other working notes stay local.
+*.md
+!README.md
+!docs/*_Runbook.md

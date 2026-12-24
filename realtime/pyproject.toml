@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "edp-realtime"
+version = "0.1.0"
+description = "Window reconciliation (snapshot diff) of EDP source tables for near-real-time loads into the DWH"
+requires-python = ">=3.11"
+dependencies = [
+    "oracledb>=2.5",
+    "pyarrow>=14",
+    "pandas>=2.1",
+    "PyYAML>=6",
+]
+
+[project.optional-dependencies]
+oci = ["oci>=2.120"]            # Object Storage store (instance principal); installed on the VM
+dev = ["pytest>=7"]
+
+[project.scripts]
+edp-realtime = "edp_realtime.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

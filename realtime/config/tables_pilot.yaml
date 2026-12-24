@@ -1,0 +1,32 @@
+# Pilot table list (example). Each table is read from the source's read-only standby in short cycles; the
+# changes are appended to LIVE tables in the warehouse, and a CUR view returns the newest version per key.
+#
+# window kinds
+#   stamp      indexed update stamp that is also set on insert: col >= last read time - overlap_minutes
+#   created    indexed creation column: col >= source now - days
+#   key_range  monotonic numeric key: key > highest key seen - keys_back
+#   full       whole table every cycle (small tables)
+# full_every_minutes (optional): additionally read the whole table at that interval
+# enabled: false   table skipped (status DISABLED)
+# bootstrap_emit: false   first cycle records the snapshot only (BASE already holds the rows from the nightly load)
+
+defaults:
+  phase_b_batch: 500
+  phase_b_max: 50000           # most changed rows one cycle fetches; a source column change re-reads the whole
+                               # window, which then spreads over cycles instead of hitting the task limit; deferred
+                               # rows stay inside the window (a full read is repeated) until they are fetched
+  bootstrap_hours: 24          # stamp windows: first cycle reads this far back
+
+tables:
+  - table: SRCC.CASE_ITEMS
+    key: [CONTRACT_NO, CASE_NO, BRANCH_CODE]
+    window: {kind: stamp, column: LAST_CHANGE_TIME, overlap_minutes: 60}
+
+  - table: SRCC.ACTIVITIES
+    key: [ACTIVITY_NO]
+    window: {kind: key_range, column: ACTIVITY_NO, keys_back: 50000}
+
+  - table: SRCC.REQUEST_TYPES
+    key: [TYPE_CODE]
+    window: {kind: full}
+    full_every_minutes: 60

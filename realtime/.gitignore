@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+build/
+dist/
+
+# Local runs: state, changes and metrics never go into git
+data/
+*.parquet
+*.log
+
+# Settings and secrets: excluded by pattern, wherever they sit
+.env
+*.env
+*.key
+*.pem
+wallet/

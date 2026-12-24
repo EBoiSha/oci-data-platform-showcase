@@ -1,0 +1,9 @@
+__pycache__/
+*.egg-info/
+build/
+dist/
+.venv/
+*.parquet
+*.csv
+adw.json
+catalog*.json

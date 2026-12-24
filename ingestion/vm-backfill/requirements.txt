@@ -1,0 +1,5 @@
+pyarrow>=15
+numpy
+oci
+oracledb  # only for --db oracle
+python-tds  # only for SQL Server sources (pure Python; or pip install --target vendor)

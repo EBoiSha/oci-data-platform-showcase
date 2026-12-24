@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "edp-raw-query"
+version = "0.1.0"
+description = "Read-only Python queries on the EDP RAW layer (parquet in OCI Object Storage), no SQL on ADW external tables"
+requires-python = ">=3.9"
+dependencies = ["pyarrow>=14", "numpy", "oci"]
+
+[project.optional-dependencies]
+adw = ["oracledb>=2.5"]
+test = ["pytest"]
+
+[project.scripts]
+raw-query = "edp_raw_query.core:cli"
+
+[tool.setuptools.packages.find]
+where = ["src"]
